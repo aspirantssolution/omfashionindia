@@ -19,27 +19,27 @@ const slides: Slide[] = [
     title: "Festive Sale",
     subtitle: "Up to 50% Off",
     cta: "Shop Now",
-    image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1920&h=1080&fit=crop&q=80",
+    image: "https://images.unsplash.com/photo-1609748340878-f98ffb224290?w=1920&h=1080&fit=crop&q=80",
     link: "/sale",
-    position: "center top", // Show face at top
+    position: "center 20%",
   },
   {
     id: 2,
     title: "Wedding Collection",
     subtitle: "Premium Silk & Chanderi",
     cta: "Explore Wedding Wear",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&h=1080&fit=crop&q=80",
+    image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=1920&h=1080&fit=crop&q=80",
     link: "/wedding",
-    position: "60% top", // Position model to right, face at top
+    position: "center 15%",
   },
   {
     id: 3,
     title: "Ethnic Elegance",
     subtitle: "Kurtas • Suits • Lehengas",
     cta: "Shop All Collections",
-    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1920&h=1080&fit=crop&q=80",
+    image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=1920&h=1080&fit=crop&q=80",
     link: "/collections",
-    position: "center top", // Show face at top
+    position: "center 25%",
   },
 ];
 
