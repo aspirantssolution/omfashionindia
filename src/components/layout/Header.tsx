@@ -15,6 +15,7 @@ const navLinks = [
   { name: "Collections", href: "/collections" },
   { name: "Wedding", href: "/wedding" },
   { name: "Festive", href: "/festive" },
+  { name: "Lookbook", href: "/lookbook" },
   { name: "Sale", href: "/sale" },
 ];
 
