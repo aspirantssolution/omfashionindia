@@ -11,6 +11,11 @@ import Wedding from "./pages/Wedding";
 import Festive from "./pages/Festive";
 import Contact from "./pages/Contact";
 import Lookbook from "./pages/Lookbook";
+import About from "./pages/About";
+import Shipping from "./pages/Shipping";
+import Returns from "./pages/Returns";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,7 +35,11 @@ const App = () => (
           <Route path="/festive" element={<Festive />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/lookbook" element={<Lookbook />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/about" element={<About />} />
+          <Route path="/shipping" element={<Shipping />} />
+          <Route path="/returns" element={<Returns />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
