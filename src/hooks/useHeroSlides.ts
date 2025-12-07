@@ -3,7 +3,7 @@ import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import heroClothing from "@/assets/hero/hero-clothing.png";
 import heroJewelry from "@/assets/hero/hero-jewelry.png";
 import heroRedLehenga from "@/assets/hero/hero-red-lehenga.png";
-import heroPinkAnarkali from "@/assets/hero/pink-anarkali.png";
+import heroPinkAnarkali from "@/assets/hero/pink-anarkali-nobg.png";
 
 export interface Slide {
   id: number;
