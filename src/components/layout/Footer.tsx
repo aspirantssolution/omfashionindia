@@ -1,0 +1,131 @@
+import { Link } from "react-router-dom";
+import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+
+const footerLinks = {
+  shop: [
+    { name: "New Arrivals", href: "/" },
+    { name: "Best Sellers", href: "/" },
+    { name: "Festive Collection", href: "/" },
+    { name: "Wedding Collection", href: "/" },
+    { name: "Sale", href: "/" },
+  ],
+  help: [
+    { name: "Contact Us", href: "/" },
+    { name: "FAQs", href: "/" },
+    { name: "Shipping & Delivery", href: "/" },
+    { name: "Returns & Exchanges", href: "/" },
+    { name: "Size Guide", href: "/" },
+  ],
+  about: [
+    { name: "Our Story", href: "/" },
+    { name: "Sustainability", href: "/" },
+    { name: "Careers", href: "/" },
+    { name: "Press", href: "/" },
+  ],
+};
+
+const socialLinks = [
+  { icon: Facebook, href: "#", label: "Facebook" },
+  { icon: Instagram, href: "#", label: "Instagram" },
+  { icon: Twitter, href: "#", label: "Twitter" },
+  { icon: Youtube, href: "#", label: "Youtube" },
+];
+
+export const Footer = () => {
+  return (
+    <footer className="bg-secondary border-t border-border">
+      <div className="container-wide py-12 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
+          {/* Brand */}
+          <div className="lg:col-span-2">
+            <Link to="/" className="inline-block mb-4">
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground italic">
+                aurelia
+              </h2>
+            </Link>
+            <p className="text-muted-foreground max-w-sm mb-6">
+              Celebrating timeless elegance with contemporary ethnic fashion. 
+              Discover handcrafted pieces that tell a story.
+            </p>
+            <div className="flex items-center gap-4">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
+                           text-muted-foreground hover:bg-primary hover:text-primary-foreground 
+                           transition-all duration-300"
+                  aria-label={social.label}
+                >
+                  <social.icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Shop Links */}
+          <div>
+            <h3 className="font-display text-lg font-semibold mb-4">Shop</h3>
+            <ul className="space-y-3">
+              {footerLinks.shop.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Help Links */}
+          <div>
+            <h3 className="font-display text-lg font-semibold mb-4">Help</h3>
+            <ul className="space-y-3">
+              {footerLinks.help.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* About Links */}
+          <div>
+            <h3 className="font-display text-lg font-semibold mb-4">About</h3>
+            <ul className="space-y-3">
+              {footerLinks.about.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    to={link.href}
+                    className="text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground">
+            © {new Date().getFullYear()} Aurelia. All rights reserved.
+          </p>
+          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+            <Link to="/" className="hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link to="/" className="hover:text-primary transition-colors">Terms of Service</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
