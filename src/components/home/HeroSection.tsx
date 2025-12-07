@@ -27,7 +27,7 @@ const slides: Slide[] = [
     image: heroClothing,
     link: "/sale",
     bgGradient: "bg-gradient-to-br from-emerald-50 via-amber-50 to-rose-50",
-    textPosition: "left",
+    textPosition: "right",
   },
   {
     id: 2,
