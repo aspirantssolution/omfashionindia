@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag, Heart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
+import { ProductQuickView } from "./ProductQuickView";
 
 interface ProductCardProps {
   product: ShopifyProduct;
@@ -13,6 +15,7 @@ interface ProductCardProps {
 export const ProductCard = ({ product }: ProductCardProps) => {
   const { node } = product;
   const addItem = useCartStore((state) => state.addItem);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
 
   const primaryImage = node.images?.edges?.[0]?.node;
   const secondaryImage = node.images?.edges?.[1]?.node;
@@ -66,14 +69,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <img
             src={primaryImage.url}
             alt={primaryImage.altText || node.title}
-            className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 group-hover:opacity-0"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 group-hover:opacity-0"
           />
         )}
         {secondaryImage && (
           <img
             src={secondaryImage.url}
             alt={secondaryImage.altText || node.title}
-            className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           />
         )}
         {!primaryImage && (
@@ -85,7 +88,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         {/* Quick Actions */}
         <div className="absolute bottom-0 left-0 right-0 p-4 
                         translate-y-full group-hover:translate-y-0 
-                        transition-transform duration-300 ease-out">
+                        transition-transform duration-300 ease-out space-y-2">
           <Button
             onClick={handleAddToCart}
             className="w-full btn-gold"
@@ -93,6 +96,19 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           >
             <ShoppingBag className="h-4 w-4 mr-2" />
             Add to Bag
+          </Button>
+          <Button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setQuickViewOpen(true);
+            }}
+            variant="secondary"
+            className="w-full"
+            size="sm"
+          >
+            <Eye className="h-4 w-4 mr-2" />
+            Quick View
           </Button>
         </div>
 
