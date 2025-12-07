@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { storefrontApiRequest } from "@/lib/shopify";
+import pinkAnarkaliImage from "@/assets/hero/pink-anarkali.png";
 
 export interface Category {
   id: number | string;
@@ -13,7 +14,7 @@ const DEFAULT_CATEGORIES: Category[] = [
   {
     id: 1,
     name: "Kurtas & Suits",
-    image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=600&h=800&fit=crop&q=80",
+    image: pinkAnarkaliImage,
     link: "/collections",
   },
   {
