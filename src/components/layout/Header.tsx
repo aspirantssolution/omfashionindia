@@ -3,6 +3,7 @@ import { User, Menu } from "lucide-react";
 import { useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
+import { MegaNav } from "@/components/layout/MegaNav";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -10,13 +11,15 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const navLinks = [
+const mobileNavLinks = [
   { name: "Fresh Arrivals", href: "/" },
   { name: "Collections", href: "/collections" },
   { name: "Wedding", href: "/wedding" },
   { name: "Festive", href: "/festive" },
   { name: "Lookbook", href: "/lookbook" },
   { name: "Sale", href: "/sale" },
+  { name: "About", href: "/about" },
+  { name: "Contact", href: "/contact" },
 ];
 
 export const Header = () => {
@@ -25,17 +28,17 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
       <div className="container-wide">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild className="md:hidden">
+            <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[300px]">
               <nav className="flex flex-col gap-4 mt-8">
-                {navLinks.map((link) => (
+                {mobileNavLinks.map((link) => (
                   <Link
                     key={link.name}
                     to={link.href}
@@ -45,20 +48,6 @@ export const Header = () => {
                     {link.name}
                   </Link>
                 ))}
-                <Link
-                  to="/about"
-                  className="text-lg font-medium text-foreground/80 hover:text-primary transition-colors py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  About
-                </Link>
-                <Link
-                  to="/contact"
-                  className="text-lg font-medium text-foreground/80 hover:text-primary transition-colors py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Contact
-                </Link>
               </nav>
             </SheetContent>
           </Sheet>
@@ -71,18 +60,8 @@ export const Header = () => {
             </h1>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.href}
-                className="nav-link text-sm font-medium uppercase tracking-wider"
-              >
-                {link.name}
-              </Link>
-            ))}
-          </nav>
+          {/* Desktop Mega Navigation */}
+          <MegaNav />
 
           {/* Actions */}
           <div className="flex items-center gap-2 md:gap-4">
