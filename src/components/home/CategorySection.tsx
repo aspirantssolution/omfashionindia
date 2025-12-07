@@ -1,37 +1,10 @@
 import { Link } from "react-router-dom";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
-import { useParallax } from "@/hooks/useParallax";
 import { useRef, useState, useEffect } from "react";
-
-const categories = [
-  {
-    id: 1,
-    name: "Kurtas & Suits",
-    image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=600&h=800&fit=crop&q=80",
-    link: "/collections",
-  },
-  {
-    id: 2,
-    name: "Wedding Wear",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop&q=80",
-    link: "/wedding",
-  },
-  {
-    id: 3,
-    name: "Festive Collection",
-    image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&h=800&fit=crop&q=80",
-    link: "/festive",
-  },
-  {
-    id: 4,
-    name: "Sale",
-    image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=800&fit=crop&q=80",
-    link: "/sale",
-  },
-];
+import { useCategories, Category } from "@/hooks/useCategories";
 
 interface ParallaxCategoryCardProps {
-  category: typeof categories[0];
+  category: Category;
   index: number;
 }
 
@@ -96,6 +69,8 @@ const ParallaxCategoryCard = ({ category, index }: ParallaxCategoryCardProps) =>
 };
 
 export const CategorySection = () => {
+  const { categories } = useCategories();
+
   return (
     <section className="py-16 md:py-24 bg-background">
       <div className="container-wide">

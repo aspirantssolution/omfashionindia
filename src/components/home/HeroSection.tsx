@@ -2,76 +2,20 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import heroClothing from "@/assets/hero/hero-clothing.png";
-import heroJewelry from "@/assets/hero/hero-jewelry.png";
-import heroRedLehenga from "@/assets/hero/hero-red-lehenga.png";
-
-interface Slide {
-  id: number;
-  title: string;
-  subtitle: string;
-  cta: string;
-  image: string;
-  link: string;
-  bgGradient: string;
-  textPosition: "left" | "right";
-  isFullBg?: boolean;
-}
-
-const slides: Slide[] = [
-  {
-    id: 1,
-    title: "Festive Collection",
-    subtitle: "Up to 50% Off",
-    cta: "Shop Now",
-    image: heroClothing,
-    link: "/sale",
-    bgGradient: "bg-gradient-to-br from-emerald-50 via-amber-50 to-rose-50",
-    textPosition: "right",
-  },
-  {
-    id: 2,
-    title: "Wedding Collection",
-    subtitle: "Premium Silk & Chanderi",
-    cta: "Explore Wedding Wear",
-    image: heroJewelry,
-    link: "/wedding",
-    bgGradient: "bg-gradient-to-br from-rose-50 via-amber-50 to-orange-50",
-    textPosition: "right",
-  },
-  {
-    id: 3,
-    title: "Ethnic Luxe",
-    subtitle: "Bridal Lehengas",
-    cta: "Shop Collection",
-    image: heroRedLehenga,
-    link: "/collections",
-    bgGradient: "",
-    textPosition: "left",
-    isFullBg: true,
-  },
-  {
-    id: 4,
-    title: "Pink Anarkali",
-    subtitle: "Embroidered Elegance",
-    cta: "Shop Now",
-    image: "https://images.unsplash.com/photo-1609748340878-f98ffb224290?w=800&h=1200&fit=crop&q=80",
-    link: "/collections",
-    bgGradient: "bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50",
-    textPosition: "left",
-  },
-];
+import { useHeroSlides } from "@/hooks/useHeroSlides";
 
 export const HeroSection = () => {
+  const { slides } = useHeroSlides();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
+    if (slides.length === 0) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   useEffect(() => {
     setIsAnimating(true);
