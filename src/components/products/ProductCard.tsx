@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
@@ -17,6 +18,16 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const secondaryImage = node.images?.edges?.[1]?.node;
   const firstVariant = node.variants?.edges?.[0]?.node;
   const price = node.priceRange?.minVariantPrice;
+  const compareAtPrice = node.compareAtPriceRange?.minVariantPrice;
+
+  // Check if product is on sale
+  const isOnSale = node.tags?.includes('sale') || 
+    (compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0'));
+  
+  // Calculate discount percentage
+  const discountPercentage = isOnSale && compareAtPrice && price
+    ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
+    : node.tags?.includes('sale') ? 20 : 0; // Default 20% for tagged sale items
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -44,6 +55,13 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     <Link to={`/product/${node.handle}`} className="group card-product block">
       {/* Image Container */}
       <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30">
+        {/* Sale Badge */}
+        {isOnSale && (
+          <Badge className="absolute top-3 left-3 z-10 bg-destructive text-destructive-foreground font-semibold px-2 py-1">
+            SALE {discountPercentage > 0 && `${discountPercentage}% OFF`}
+          </Badge>
+        )}
+
         {primaryImage && (
           <img
             src={primaryImage.url}
@@ -99,9 +117,21 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {node.title}
         </h3>
         {price && (
-          <p className="font-display text-lg font-semibold text-primary">
-            {formatPrice(price.amount, price.currencyCode)}
-          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="font-display text-lg font-semibold text-primary">
+              {formatPrice(price.amount, price.currencyCode)}
+            </p>
+            {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
+              <p className="text-sm text-muted-foreground line-through">
+                {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+              </p>
+            )}
+            {isOnSale && discountPercentage > 0 && (
+              <span className="text-xs font-medium text-destructive">
+                {discountPercentage}% off
+              </span>
+            )}
+          </div>
         )}
       </div>
     </Link>

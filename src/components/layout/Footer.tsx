@@ -39,13 +39,16 @@ export const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground italic">
-                aurelia
-              </h2>
+              <div className="flex items-center gap-2">
+                <span className="text-primary text-4xl font-bold">ॐ</span>
+                <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+                  Om Fashion
+                </h2>
+              </div>
             </Link>
             <p className="text-muted-foreground max-w-sm mb-6">
-              Celebrating timeless elegance with contemporary ethnic fashion. 
-              Discover handcrafted pieces that tell a story.
+              Traditional elegance meets modern style. Discover premium ethnic wear 
+              crafted with love for every occasion.
             </p>
             <div className="flex items-center gap-4">
               {socialLinks.map((social) => (
@@ -118,7 +121,7 @@ export const Footer = () => {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Aurelia. All rights reserved.
+            © {new Date().getFullYear()} Om Fashion. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             <Link to="/" className="hover:text-primary transition-colors">Privacy Policy</Link>

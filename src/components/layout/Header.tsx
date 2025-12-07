@@ -48,9 +48,10 @@ export const Header = () => {
           </Sheet>
 
           {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-foreground italic">
-              aurelia
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-primary text-3xl md:text-4xl font-bold">ॐ</span>
+            <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
+              Om Fashion
             </h1>
           </Link>
 
