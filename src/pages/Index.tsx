@@ -7,9 +7,15 @@ import { ProductGrid } from "@/components/products/ProductGrid";
 import { FeaturesSection } from "@/components/home/FeaturesSection";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { CountdownBanner } from "@/components/promo/CountdownBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+
+// Set sale end date to 3 days from now for demo
+const saleEndDate = new Date();
+saleEndDate.setDate(saleEndDate.getDate() + 3);
+saleEndDate.setHours(23, 59, 59, 999);
 
 const Index = () => {
   return (
@@ -18,6 +24,16 @@ const Index = () => {
       <Header />
       <main>
         <HeroSection />
+        
+        {/* Countdown Banner */}
+        <CountdownBanner 
+          endDate={saleEndDate}
+          title="Festive Sale Ends Soon!"
+          subtitle="Up to 50% off on selected ethnic wear"
+          ctaText="Shop Sale"
+          ctaLink="/sale"
+        />
+        
         <FeaturesSection />
         <CategorySection />
         
