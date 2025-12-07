@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Flame, Clock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 interface TimeLeft {
   days: number;
@@ -112,7 +113,7 @@ export const CountdownBanner = ({
       <div className="container-wide relative z-10">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
           {/* Left: Title & Subtitle */}
-          <div className="text-center lg:text-left">
+          <ScrollReveal direction="left" className="text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-2">
               {isUrgent ? (
                 <Clock className="w-5 h-5 text-primary-foreground animate-pulse" />
@@ -129,21 +130,23 @@ export const CountdownBanner = ({
             <p className="text-primary-foreground/80 text-sm md:text-base">
               {subtitle}
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Center: Countdown */}
-          <div className="flex items-end gap-1 md:gap-2">
-            <TimeBlock value={timeLeft.days} label="Days" />
-            <Separator />
-            <TimeBlock value={timeLeft.hours} label="Hours" />
-            <Separator />
-            <TimeBlock value={timeLeft.minutes} label="Mins" />
-            <Separator />
-            <TimeBlock value={timeLeft.seconds} label="Secs" />
-          </div>
+          <ScrollReveal delay={0.1}>
+            <div className="flex items-end gap-1 md:gap-2">
+              <TimeBlock value={timeLeft.days} label="Days" />
+              <Separator />
+              <TimeBlock value={timeLeft.hours} label="Hours" />
+              <Separator />
+              <TimeBlock value={timeLeft.minutes} label="Mins" />
+              <Separator />
+              <TimeBlock value={timeLeft.seconds} label="Secs" />
+            </div>
+          </ScrollReveal>
 
           {/* Right: CTA */}
-          <div className="flex flex-col items-center lg:items-end gap-2">
+          <ScrollReveal direction="right" delay={0.2} className="flex flex-col items-center lg:items-end gap-2">
             <Link to={ctaLink}>
               <Button 
                 size="lg" 
@@ -161,7 +164,7 @@ export const CountdownBanner = ({
                 Only a few hours left!
               </span>
             )}
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

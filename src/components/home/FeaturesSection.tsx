@@ -1,4 +1,5 @@
 import { Truck, RotateCcw, Shield, Headphones } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 const features = [
   {
@@ -29,17 +30,16 @@ export const FeaturesSection = () => {
       <div className="container-wide">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {features.map((feature, index) => (
-            <div
-              key={feature.title}
-              className="flex flex-col items-center text-center p-4 animate-fade-up"
-              style={{ animationDelay: `${index * 0.1}s`, opacity: 0 }}
-            >
-              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <feature.icon className="h-6 w-6 text-primary" />
+            <ScrollReveal key={feature.title} delay={index * 0.1}>
+              <div className="flex flex-col items-center text-center p-4 group">
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-4
+                              group-hover:bg-primary group-hover:scale-110 transition-all duration-300">
+                  <feature.icon className="h-6 w-6 text-primary group-hover:text-primary-foreground transition-colors" />
+                </div>
+                <h3 className="font-display text-lg font-medium mb-1">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground">{feature.description}</p>
               </div>
-              <h3 className="font-display text-lg font-medium mb-1">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground">{feature.description}</p>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       </div>

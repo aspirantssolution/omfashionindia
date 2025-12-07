@@ -1,4 +1,5 @@
 import { Star, Quote } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 const testimonials = [
   {
@@ -31,47 +32,48 @@ export const TestimonialsSection = () => {
   return (
     <section className="py-16 md:py-24 bg-secondary">
       <div className="container-wide">
-        <div className="text-center mb-12">
-          <h2 className="section-title mb-4">What Our Customers Say</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Real stories from our valued customers
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center mb-12">
+            <h2 className="section-title mb-4">What Our Customers Say</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Real stories from our valued customers
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
           {testimonials.map((testimonial, index) => (
-            <div
-              key={testimonial.id}
-              className="bg-card rounded-lg p-6 md:p-8 relative animate-fade-up"
-              style={{ animationDelay: `${index * 0.1}s`, opacity: 0 }}
-            >
-              <Quote className="absolute top-6 right-6 h-8 w-8 text-primary/20" />
-              
-              {/* Rating */}
-              <div className="flex items-center gap-1 mb-4">
-                {Array.from({ length: testimonial.rating }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-primary text-primary" />
-                ))}
-              </div>
+            <ScrollReveal key={testimonial.id} delay={index * 0.15}>
+              <div className="bg-card rounded-lg p-6 md:p-8 relative h-full
+                            hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                <Quote className="absolute top-6 right-6 h-8 w-8 text-primary/20" />
+                
+                {/* Rating */}
+                <div className="flex items-center gap-1 mb-4">
+                  {Array.from({ length: testimonial.rating }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+                  ))}
+                </div>
 
-              {/* Text */}
-              <p className="text-foreground/80 mb-6 leading-relaxed">
-                "{testimonial.text}"
-              </p>
+                {/* Text */}
+                <p className="text-foreground/80 mb-6 leading-relaxed">
+                  "{testimonial.text}"
+                </p>
 
-              {/* Author */}
-              <div className="flex items-center gap-3">
-                <img
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  className="w-12 h-12 rounded-full object-cover"
-                />
-                <div>
-                  <p className="font-medium">{testimonial.name}</p>
-                  <p className="text-sm text-muted-foreground">{testimonial.location}</p>
+                {/* Author */}
+                <div className="flex items-center gap-3">
+                  <img
+                    src={testimonial.image}
+                    alt={testimonial.name}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                  <div>
+                    <p className="font-medium">{testimonial.name}</p>
+                    <p className="text-sm text-muted-foreground">{testimonial.location}</p>
+                  </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       </div>

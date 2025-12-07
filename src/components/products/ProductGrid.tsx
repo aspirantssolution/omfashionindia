@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ShopifyProduct, fetchProducts } from "@/lib/shopify";
 import { ProductCard } from "./ProductCard";
 import { Loader2, Package } from "lucide-react";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 interface ProductGridProps {
   title?: string;
@@ -38,10 +39,12 @@ export const ProductGrid = ({
   return (
     <section className="py-16 md:py-24 bg-secondary/30">
       <div className="container-wide">
-        <div className="text-center mb-12">
-          <h2 className="section-title mb-4">{title}</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">{subtitle}</p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center mb-12">
+            <h2 className="section-title mb-4">{title}</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">{subtitle}</p>
+          </div>
+        </ScrollReveal>
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
@@ -63,13 +66,12 @@ export const ProductGrid = ({
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {products.map((product, index) => (
-              <div 
+              <ScrollReveal 
                 key={product.node.id} 
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.05}s`, opacity: 0 }}
+                delay={index * 0.05}
               >
                 <ProductCard product={product} />
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         )}
