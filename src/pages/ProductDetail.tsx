@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ChevronLeft, Minus, Plus, ShoppingBag, Heart, Loader2 } from "lucide-react";
+import { ChevronLeft, Minus, Plus, ShoppingBag, Heart, Loader2, Truck, RefreshCw, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
@@ -8,6 +8,18 @@ import { Footer } from "@/components/layout/Footer";
 import { fetchProductByHandle, formatPrice, ShopifyProduct, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { SizeChart } from "@/components/products/SizeChart";
+import { StickyAddToCart } from "@/components/products/StickyAddToCart";
+import { ProductRecommendations } from "@/components/products/ProductRecommendations";
+import { RecentlyViewed } from "@/components/products/RecentlyViewed";
+import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
+import { ProductDetailSkeleton } from "@/components/ui/skeleton-card";
 
 const ProductDetail = () => {
   const { handle } = useParams<{ handle: string }>();
@@ -16,7 +28,10 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedVariant, setSelectedVariant] = useState<number>(0);
   const [quantity, setQuantity] = useState(1);
+  const [imageZoom, setImageZoom] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
   const addItem = useCartStore((state) => state.addItem);
+  const { addProduct } = useRecentlyViewed();
 
   useEffect(() => {
     const loadProduct = async () => {
@@ -25,6 +40,10 @@ const ProductDetail = () => {
         setLoading(true);
         const data = await fetchProductByHandle(handle);
         setProduct(data);
+        // Add to recently viewed
+        if (data) {
+          addProduct({ node: data });
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -32,7 +51,7 @@ const ProductDetail = () => {
       }
     };
     loadProduct();
-  }, [handle]);
+  }, [handle, addProduct]);
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -56,14 +75,21 @@ const ProductDetail = () => {
     });
   };
 
+  const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - left) / width) * 100;
+    const y = ((e.clientY - top) / height) * 100;
+    setZoomPosition({ x, y });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
         <AnnouncementBar />
         <Header />
-        <div className="flex items-center justify-center py-40">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
+        <main className="container-wide py-8 md:py-12">
+          <ProductDetailSkeleton />
+        </main>
         <Footer />
       </div>
     );
@@ -89,6 +115,8 @@ const ProductDetail = () => {
   const variants = product.variants?.edges || [];
   const currentVariant = variants[selectedVariant]?.node;
   const price = currentVariant?.price || product.priceRange?.minVariantPrice;
+  const compareAtPrice = currentVariant?.compareAtPrice;
+  const isOnSale = compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0');
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,26 +126,42 @@ const ProductDetail = () => {
       <main className="container-wide py-8 md:py-12">
         {/* Breadcrumb */}
         <Link
-          to="/"
+          to="/collections"
           className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-8"
         >
           <ChevronLeft className="h-4 w-4 mr-1" />
-          Back to Shop
+          Back to Collections
         </Link>
 
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16">
           {/* Image Gallery */}
           <div className="space-y-4">
-            <div className="aspect-[3/4] bg-secondary/30 rounded-lg overflow-hidden">
+            <div 
+              className="relative aspect-[3/4] bg-secondary/30 rounded-lg overflow-hidden cursor-zoom-in"
+              onMouseEnter={() => setImageZoom(true)}
+              onMouseLeave={() => setImageZoom(false)}
+              onMouseMove={handleImageMouseMove}
+            >
               {images[selectedImage] ? (
                 <img
                   src={images[selectedImage].node.url}
                   alt={images[selectedImage].node.altText || product.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top transition-transform duration-200"
+                  style={{
+                    transform: imageZoom ? 'scale(1.5)' : 'scale(1)',
+                    transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`
+                  }}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <ShoppingBag className="h-16 w-16 text-muted-foreground/30" />
+                </div>
+              )}
+
+              {/* Sale Badge */}
+              {isOnSale && (
+                <div className="absolute top-4 left-4 bg-destructive text-destructive-foreground px-3 py-1 text-sm font-semibold">
+                  SALE
                 </div>
               )}
             </div>
@@ -129,13 +173,13 @@ const ProductDetail = () => {
                     key={index}
                     onClick={() => setSelectedImage(index)}
                     className={`flex-shrink-0 w-20 h-24 rounded overflow-hidden border-2 transition-colors ${
-                      selectedImage === index ? "border-primary" : "border-transparent"
+                      selectedImage === index ? "border-primary" : "border-transparent hover:border-primary/50"
                     }`}
                   >
                     <img
                       src={img.node.url}
                       alt={img.node.altText || ""}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   </button>
                 ))}
@@ -149,17 +193,27 @@ const ProductDetail = () => {
               <h1 className="font-display text-3xl md:text-4xl font-medium mb-4">
                 {product.title}
               </h1>
-              {price && (
-                <p className="font-display text-2xl md:text-3xl text-primary font-semibold">
-                  {formatPrice(price.amount, price.currencyCode)}
-                </p>
-              )}
+              <div className="flex items-center gap-3">
+                {price && (
+                  <p className="font-display text-2xl md:text-3xl text-primary font-semibold">
+                    {formatPrice(price.amount, price.currencyCode)}
+                  </p>
+                )}
+                {isOnSale && compareAtPrice && (
+                  <p className="text-lg text-muted-foreground line-through">
+                    {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                  </p>
+                )}
+              </div>
             </div>
 
-            {/* Variants */}
+            {/* Variants with Size Chart */}
             {variants.length > 1 && (
               <div className="space-y-3">
-                <label className="text-sm font-medium">Select Size</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">Select Size</label>
+                  <SizeChart />
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {variants.map((variant, index) => (
                     <button
@@ -224,18 +278,79 @@ const ProductDetail = () => {
               </Button>
             </div>
 
-            {/* Description */}
-            {product.description && (
-              <div className="pt-6 border-t border-border">
-                <h3 className="font-display text-lg font-medium mb-3">Description</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {product.description}
-                </p>
-              </div>
-            )}
+            {/* Trust Badges */}
+            <div className="grid grid-cols-3 gap-4 py-6 border-y border-border">
+              {[
+                { icon: Truck, title: "Free Shipping", desc: "Above ₹999" },
+                { icon: RefreshCw, title: "Easy Returns", desc: "7 Days" },
+                { icon: Shield, title: "Secure", desc: "Payment" },
+              ].map((badge) => (
+                <div key={badge.title} className="text-center">
+                  <badge.icon className="h-5 w-5 mx-auto mb-1 text-primary" />
+                  <p className="text-xs font-medium">{badge.title}</p>
+                  <p className="text-xs text-muted-foreground">{badge.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Accordion Details */}
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="description">
+                <AccordionTrigger className="font-display text-lg">
+                  Description
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground leading-relaxed">
+                  {product.description || "No description available for this product."}
+                </AccordionContent>
+              </AccordionItem>
+              
+              <AccordionItem value="care">
+                <AccordionTrigger className="font-display text-lg">
+                  Care Instructions
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground leading-relaxed">
+                  <ul className="space-y-2">
+                    <li>• Dry clean recommended for best results</li>
+                    <li>• If washing at home, use cold water and mild detergent</li>
+                    <li>• Do not bleach or tumble dry</li>
+                    <li>• Iron on low heat, preferably with a pressing cloth</li>
+                    <li>• Store in a cool, dry place away from direct sunlight</li>
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+              
+              <AccordionItem value="shipping">
+                <AccordionTrigger className="font-display text-lg">
+                  Shipping & Returns
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground leading-relaxed">
+                  <p className="mb-3">
+                    <strong>Shipping:</strong> Free shipping on orders above ₹999. 
+                    Standard delivery in 3-7 business days across India.
+                  </p>
+                  <p>
+                    <strong>Returns:</strong> Easy returns within 7 days of delivery. 
+                    Items must be unworn with original tags attached.
+                  </p>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
       </main>
+
+      {/* Product Recommendations */}
+      <ProductRecommendations currentProductId={product.id} />
+      
+      {/* Recently Viewed */}
+      <RecentlyViewed />
+
+      {/* Sticky Add to Cart */}
+      <StickyAddToCart 
+        product={product} 
+        selectedVariant={selectedVariant} 
+        quantity={quantity} 
+      />
 
       <Footer />
     </div>

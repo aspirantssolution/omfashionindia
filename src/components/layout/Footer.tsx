@@ -11,16 +11,16 @@ const footerLinks = {
   ],
   help: [
     { name: "Contact Us", href: "/contact" },
+    { name: "Shipping & Delivery", href: "/shipping" },
+    { name: "Returns & Exchanges", href: "/returns" },
+    { name: "Size Guide", href: "/collections" },
     { name: "FAQs", href: "/contact" },
-    { name: "Shipping & Delivery", href: "/contact" },
-    { name: "Returns & Exchanges", href: "/contact" },
-    { name: "Size Guide", href: "/contact" },
   ],
   about: [
-    { name: "Our Story", href: "/" },
-    { name: "Sustainability", href: "/" },
-    { name: "Careers", href: "/" },
-    { name: "Press", href: "/" },
+    { name: "Our Story", href: "/about" },
+    { name: "Lookbook", href: "/lookbook" },
+    { name: "Privacy Policy", href: "/privacy" },
+    { name: "Terms of Service", href: "/terms" },
   ],
 };
 
@@ -124,8 +124,8 @@ export const Footer = () => {
             © {new Date().getFullYear()} Om Fashion. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link to="/" className="hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link to="/" className="hover:text-primary transition-colors">Terms of Service</Link>
+            <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>
