@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Search, User, Menu, X } from "lucide-react";
+import { User, Menu } from "lucide-react";
 import { useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { SearchDialog } from "@/components/search/SearchDialog";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,10 +12,10 @@ import {
 
 const navLinks = [
   { name: "Fresh Arrivals", href: "/" },
-  { name: "Collections", href: "/" },
-  { name: "Wedding", href: "/" },
-  { name: "Festive", href: "/" },
-  { name: "Sale", href: "/" },
+  { name: "Collections", href: "/collections" },
+  { name: "Wedding", href: "/wedding" },
+  { name: "Festive", href: "/festive" },
+  { name: "Sale", href: "/sale" },
 ];
 
 export const Header = () => {
@@ -43,6 +44,13 @@ export const Header = () => {
                     {link.name}
                   </Link>
                 ))}
+                <Link
+                  to="/contact"
+                  className="text-lg font-medium text-foreground/80 hover:text-primary transition-colors py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Contact
+                </Link>
               </nav>
             </SheetContent>
           </Sheet>
@@ -70,9 +78,9 @@ export const Header = () => {
 
           {/* Actions */}
           <div className="flex items-center gap-2 md:gap-4">
-            <Button variant="ghost" size="icon" className="hidden md:flex">
-              <Search className="h-5 w-5" />
-            </Button>
+            <div className="hidden md:block">
+              <SearchDialog />
+            </div>
             <Button variant="ghost" size="icon" className="hidden md:flex">
               <User className="h-5 w-5" />
             </Button>

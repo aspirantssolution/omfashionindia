@@ -5,25 +5,25 @@ const categories = [
     id: 1,
     name: "Kurtas & Suits",
     image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=600&h=800&fit=crop&q=80",
-    link: "/",
+    link: "/collections",
   },
   {
     id: 2,
-    name: "Sarees",
+    name: "Wedding Wear",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop&q=80",
-    link: "/",
+    link: "/wedding",
   },
   {
     id: 3,
-    name: "Lehengas",
+    name: "Festive Collection",
     image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&h=800&fit=crop&q=80",
-    link: "/",
+    link: "/festive",
   },
   {
     id: 4,
-    name: "Festive Wear",
+    name: "Sale",
     image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&h=800&fit=crop&q=80",
-    link: "/",
+    link: "/sale",
   },
 ];
 

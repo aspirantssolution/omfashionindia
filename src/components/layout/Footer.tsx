@@ -4,17 +4,17 @@ import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 const footerLinks = {
   shop: [
     { name: "New Arrivals", href: "/" },
-    { name: "Best Sellers", href: "/" },
-    { name: "Festive Collection", href: "/" },
-    { name: "Wedding Collection", href: "/" },
-    { name: "Sale", href: "/" },
+    { name: "Collections", href: "/collections" },
+    { name: "Festive Collection", href: "/festive" },
+    { name: "Wedding Collection", href: "/wedding" },
+    { name: "Sale", href: "/sale" },
   ],
   help: [
-    { name: "Contact Us", href: "/" },
-    { name: "FAQs", href: "/" },
-    { name: "Shipping & Delivery", href: "/" },
-    { name: "Returns & Exchanges", href: "/" },
-    { name: "Size Guide", href: "/" },
+    { name: "Contact Us", href: "/contact" },
+    { name: "FAQs", href: "/contact" },
+    { name: "Shipping & Delivery", href: "/contact" },
+    { name: "Returns & Exchanges", href: "/contact" },
+    { name: "Size Guide", href: "/contact" },
   ],
   about: [
     { name: "Our Story", href: "/" },
