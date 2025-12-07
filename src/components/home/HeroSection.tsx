@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useBackgroundParallax } from "@/hooks/useParallax";
 
 interface Slide {
   id: number;
@@ -41,6 +42,7 @@ const slides: Slide[] = [
 
 export const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const parallaxOffset = useBackgroundParallax(0.4);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -63,13 +65,16 @@ export const HeroSection = () => {
         <div
           key={slide.id}
           className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            index === currentSlide ? "opacity-100" : "opacity-0"
+            index === currentSlide ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >
-          {/* Background Image - positioned to show faces */}
+          {/* Background Image with Parallax */}
           <div
-            className="absolute inset-0 bg-cover bg-[center_25%] bg-no-repeat"
-            style={{ backgroundImage: `url(${slide.image})` }}
+            className="absolute inset-0 bg-cover bg-[center_25%] bg-no-repeat will-change-transform"
+            style={{ 
+              backgroundImage: `url(${slide.image})`,
+              transform: `translateY(${parallaxOffset}px) scale(1.1)`,
+            }}
           >
             <div className="absolute inset-0 bg-gradient-to-r from-foreground/50 via-foreground/20 to-transparent" />
           </div>
