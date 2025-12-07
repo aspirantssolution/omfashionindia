@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import heroClothing from "@/assets/hero/hero-clothing.png";
 import heroJewelry from "@/assets/hero/hero-jewelry.png";
+import heroRedLehenga from "@/assets/hero/hero-red-lehenga.png";
 
 interface Slide {
   id: number;
@@ -13,6 +14,8 @@ interface Slide {
   image: string;
   link: string;
   bgGradient: string;
+  textPosition: "left" | "right";
+  isFullBg?: boolean;
 }
 
 const slides: Slide[] = [
@@ -24,6 +27,7 @@ const slides: Slide[] = [
     image: heroClothing,
     link: "/sale",
     bgGradient: "bg-gradient-to-br from-emerald-50 via-amber-50 to-rose-50",
+    textPosition: "left",
   },
   {
     id: 2,
@@ -33,6 +37,18 @@ const slides: Slide[] = [
     image: heroJewelry,
     link: "/wedding",
     bgGradient: "bg-gradient-to-br from-rose-50 via-amber-50 to-orange-50",
+    textPosition: "right",
+  },
+  {
+    id: 3,
+    title: "Ethnic Luxe",
+    subtitle: "Bridal Lehengas",
+    cta: "Shop Collection",
+    image: heroRedLehenga,
+    link: "/collections",
+    bgGradient: "",
+    textPosition: "left",
+    isFullBg: true,
   },
 ];
 
@@ -63,50 +79,98 @@ export const HeroSection = () => {
             index === currentSlide ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
         >
-          {/* Background Gradient */}
-          <div className={`absolute inset-0 ${slide.bgGradient}`} />
-
-          {/* Content Container */}
-          <div className="container-wide relative h-full flex items-center">
-            {/* Text Content - Left Side */}
-            <div className="max-w-xl z-10">
-              <p
-                className={`text-sm md:text-base font-medium tracking-[0.2em] uppercase mb-4 text-foreground/70 ${
-                  index === currentSlide ? "animate-fade-up" : ""
-                }`}
-                style={{ animationDelay: "0.2s", opacity: 0 }}
-              >
-                {slide.subtitle}
-              </p>
-              <h2
-                className={`font-display text-4xl md:text-6xl lg:text-7xl font-light leading-tight mb-6 text-foreground ${
-                  index === currentSlide ? "animate-fade-up" : ""
-                }`}
-                style={{ animationDelay: "0.4s", opacity: 0 }}
-              >
-                {slide.title}
-              </h2>
-              <Link to={slide.link}>
-                <Button
-                  className={`btn-gold text-base ${
-                    index === currentSlide ? "animate-fade-up" : ""
-                  }`}
-                  style={{ animationDelay: "0.6s", opacity: 0 }}
-                >
-                  {slide.cta}
-                </Button>
-              </Link>
-            </div>
-
-            {/* Model Image - Right Side */}
-            <div className="absolute right-0 bottom-0 h-full flex items-end justify-end">
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className="h-[90%] md:h-[95%] w-auto object-contain object-bottom"
+          {slide.isFullBg ? (
+            // Full background image slide
+            <>
+              <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                style={{ backgroundImage: `url(${slide.image})` }}
               />
-            </div>
-          </div>
+              <div className="container-wide relative h-full flex items-end pb-16 md:pb-24">
+                <div className="max-w-xl z-10">
+                  <p
+                    className={`text-sm md:text-base font-medium tracking-[0.2em] uppercase mb-4 text-amber-200 ${
+                      index === currentSlide ? "animate-fade-up" : ""
+                    }`}
+                    style={{ animationDelay: "0.2s", opacity: 0 }}
+                  >
+                    {slide.subtitle}
+                  </p>
+                  <h2
+                    className={`font-display text-4xl md:text-6xl lg:text-7xl font-light leading-tight mb-6 text-amber-100 ${
+                      index === currentSlide ? "animate-fade-up" : ""
+                    }`}
+                    style={{ animationDelay: "0.4s", opacity: 0 }}
+                  >
+                    {slide.title}
+                  </h2>
+                  <Link to={slide.link}>
+                    <Button
+                      className={`btn-gold text-base ${
+                        index === currentSlide ? "animate-fade-up" : ""
+                      }`}
+                      style={{ animationDelay: "0.6s", opacity: 0 }}
+                    >
+                      {slide.cta}
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </>
+          ) : (
+            // Model image with gradient background
+            <>
+              <div className={`absolute inset-0 ${slide.bgGradient}`} />
+              <div className="container-wide relative h-full flex items-center">
+                {/* Text Content */}
+                <div 
+                  className={`max-w-xl z-10 ${
+                    slide.textPosition === "right" ? "ml-auto text-right" : ""
+                  }`}
+                >
+                  <p
+                    className={`text-sm md:text-base font-medium tracking-[0.2em] uppercase mb-4 text-foreground/70 ${
+                      index === currentSlide ? "animate-fade-up" : ""
+                    }`}
+                    style={{ animationDelay: "0.2s", opacity: 0 }}
+                  >
+                    {slide.subtitle}
+                  </p>
+                  <h2
+                    className={`font-display text-4xl md:text-6xl lg:text-7xl font-light leading-tight mb-6 text-foreground ${
+                      index === currentSlide ? "animate-fade-up" : ""
+                    }`}
+                    style={{ animationDelay: "0.4s", opacity: 0 }}
+                  >
+                    {slide.title}
+                  </h2>
+                  <Link to={slide.link}>
+                    <Button
+                      className={`btn-gold text-base ${
+                        index === currentSlide ? "animate-fade-up" : ""
+                      }`}
+                      style={{ animationDelay: "0.6s", opacity: 0 }}
+                    >
+                      {slide.cta}
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* Model Image */}
+                <div 
+                  className={`absolute bottom-0 h-full flex items-end ${
+                    slide.textPosition === "right" ? "left-0" : "right-0 justify-end"
+                  }`}
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.title}
+                    className="h-[90%] md:h-[95%] w-auto object-contain object-bottom"
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       ))}
 
