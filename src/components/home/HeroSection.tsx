@@ -100,7 +100,9 @@ export const HeroSection = () => {
             // Full background image slide
             <>
               <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                className={`absolute inset-0 bg-cover bg-center bg-no-repeat ${
+                  index === currentSlide ? "animate-ken-burns" : ""
+                }`}
                 style={{ backgroundImage: `url(${slide.image})` }}
               />
               <div className="container-wide relative h-full flex items-end pb-16 md:pb-24">
