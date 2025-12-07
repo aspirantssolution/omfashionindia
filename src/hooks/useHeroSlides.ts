@@ -3,6 +3,7 @@ import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import heroClothing from "@/assets/hero/hero-clothing.png";
 import heroJewelry from "@/assets/hero/hero-jewelry.png";
 import heroRedLehenga from "@/assets/hero/hero-red-lehenga.png";
+import heroPinkAnarkali from "@/assets/hero/pink-anarkali.png";
 
 export interface Slide {
   id: number;
@@ -54,7 +55,7 @@ const DEFAULT_SLIDES: Slide[] = [
     title: "Pink Anarkali",
     subtitle: "Embroidered Elegance",
     cta: "Shop Now",
-    image: "https://images.unsplash.com/photo-1609748340878-f98ffb224290?w=800&h=1200&fit=crop&q=80",
+    image: heroPinkAnarkali,
     link: "/collections",
     bgGradient: "bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50",
     textPosition: "left",
