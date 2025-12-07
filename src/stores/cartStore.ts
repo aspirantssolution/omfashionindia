@@ -98,7 +98,7 @@ export const useCartStore = create<CartStore>()(
       },
     }),
     {
-      name: 'aurelia-cart',
+      name: 'om-fashion-cart',
       storage: createJSONStorage(() => localStorage),
     }
   )

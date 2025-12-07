@@ -9,7 +9,7 @@ export const AnnouncementBar = () => {
   return (
     <div className="announcement-bar relative">
       <div className="container-wide flex items-center justify-center gap-2">
-        <span>Free Shipping | Easy Returns | COD available on all orders</span>
+        <span>🎉 Up to 50% Off on Festive Collection | Free Shipping | COD Available</span>
         <button
           onClick={() => setIsVisible(false)}
           className="absolute right-4 p-1 hover:opacity-70 transition-opacity"
