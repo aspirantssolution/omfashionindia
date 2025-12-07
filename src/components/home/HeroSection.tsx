@@ -22,7 +22,7 @@ const slides: Slide[] = [
     cta: "Shop Now",
     image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1920&h=1080&fit=crop&q=80",
     link: "/sale",
-    position: "center 20%", // Show face area
+    position: "center top", // Show face at top
   },
   {
     id: 2,
@@ -31,7 +31,7 @@ const slides: Slide[] = [
     cta: "Explore Wedding Wear",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&h=1080&fit=crop&q=80",
     link: "/wedding",
-    position: "70% 15%", // Position model more to the right, show upper body
+    position: "60% top", // Position model to right, face at top
   },
   {
     id: 3,
@@ -40,13 +40,13 @@ const slides: Slide[] = [
     cta: "Shop All Collections",
     image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1920&h=1080&fit=crop&q=80",
     link: "/collections",
-    position: "center 15%", // Center the model, show face
+    position: "center top", // Show face at top
   },
 ];
 
 export const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const parallaxOffset = useBackgroundParallax(0.4);
+  const parallaxOffset = useBackgroundParallax(0.15); // Reduced parallax to prevent face cutoff
 
   useEffect(() => {
     const timer = setInterval(() => {
