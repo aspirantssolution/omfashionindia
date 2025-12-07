@@ -11,6 +11,7 @@ interface Slide {
   cta: string;
   image: string;
   link: string;
+  position: string; // Background position to show model faces properly
 }
 
 const slides: Slide[] = [
@@ -21,6 +22,7 @@ const slides: Slide[] = [
     cta: "Shop Now",
     image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1920&h=1080&fit=crop&q=80",
     link: "/sale",
+    position: "center 20%", // Show face area
   },
   {
     id: 2,
@@ -29,6 +31,7 @@ const slides: Slide[] = [
     cta: "Explore Wedding Wear",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&h=1080&fit=crop&q=80",
     link: "/wedding",
+    position: "70% 15%", // Position model more to the right, show upper body
   },
   {
     id: 3,
@@ -37,6 +40,7 @@ const slides: Slide[] = [
     cta: "Shop All Collections",
     image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1920&h=1080&fit=crop&q=80",
     link: "/collections",
+    position: "center 15%", // Center the model, show face
   },
 ];
 
@@ -70,13 +74,14 @@ export const HeroSection = () => {
         >
           {/* Background Image with Parallax */}
           <div
-            className="absolute inset-0 bg-cover bg-[center_25%] bg-no-repeat will-change-transform"
+            className="absolute inset-0 bg-cover bg-no-repeat will-change-transform"
             style={{ 
               backgroundImage: `url(${slide.image})`,
-              transform: `translateY(${parallaxOffset}px) scale(1.1)`,
+              backgroundPosition: slide.position,
+              transform: `translateY(${parallaxOffset}px) scale(1.15)`,
             }}
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-foreground/50 via-foreground/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-foreground/60 via-foreground/30 to-transparent" />
           </div>
 
           {/* Content */}
