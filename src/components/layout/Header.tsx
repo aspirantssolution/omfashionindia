@@ -46,6 +46,13 @@ export const Header = () => {
                   </Link>
                 ))}
                 <Link
+                  to="/about"
+                  className="text-lg font-medium text-foreground/80 hover:text-primary transition-colors py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  About
+                </Link>
+                <Link
                   to="/contact"
                   className="text-lg font-medium text-foreground/80 hover:text-primary transition-colors py-2"
                   onClick={() => setMobileMenuOpen(false)}
