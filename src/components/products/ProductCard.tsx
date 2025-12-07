@@ -7,6 +7,7 @@ import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import { ProductQuickView } from "./ProductQuickView";
+import fallbackProductImage from "@/assets/hero/pink-anarkali.png";
 
 interface ProductCardProps {
   product: ShopifyProduct;
@@ -65,24 +66,17 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           </Badge>
         )}
 
-        {primaryImage && (
-          <img
-            src={primaryImage.url}
-            alt={primaryImage.altText || node.title}
-            className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 group-hover:opacity-0"
-          />
-        )}
+        <img
+          src={primaryImage?.url || fallbackProductImage}
+          alt={primaryImage?.altText || node.title}
+          className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 group-hover:opacity-0"
+        />
         {secondaryImage && (
           <img
             src={secondaryImage.url}
             alt={secondaryImage.altText || node.title}
             className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           />
-        )}
-        {!primaryImage && (
-          <div className="absolute inset-0 flex items-center justify-center bg-muted">
-            <ShoppingBag className="h-12 w-12 text-muted-foreground/30" />
-          </div>
         )}
 
         {/* Quick Actions */}
