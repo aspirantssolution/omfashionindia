@@ -50,10 +50,21 @@ const slides: Slide[] = [
     textPosition: "left",
     isFullBg: true,
   },
+  {
+    id: 4,
+    title: "Pink Anarkali",
+    subtitle: "Embroidered Elegance",
+    cta: "Shop Now",
+    image: "https://images.unsplash.com/photo-1609748340878-f98ffb224290?w=800&h=1200&fit=crop&q=80",
+    link: "/collections",
+    bgGradient: "bg-gradient-to-br from-pink-50 via-rose-50 to-amber-50",
+    textPosition: "left",
+  },
 ];
 
 export const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -61,6 +72,12 @@ export const HeroSection = () => {
     }, 6000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    setIsAnimating(true);
+    const timer = setTimeout(() => setIsAnimating(false), 100);
+    return () => clearTimeout(timer);
+  }, [currentSlide]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -156,11 +173,18 @@ export const HeroSection = () => {
                   </Link>
                 </div>
 
-                {/* Model Image */}
+                {/* Model Image with slide animation */}
                 <div 
-                  className={`absolute bottom-0 h-full flex items-end ${
+                  className={`absolute bottom-0 h-full flex items-end transition-all duration-1000 ease-out ${
                     slide.textPosition === "right" ? "left-0" : "right-0 justify-end"
+                  } ${
+                    index === currentSlide && !isAnimating
+                      ? "opacity-100 translate-x-0"
+                      : slide.textPosition === "right" 
+                        ? "opacity-0 -translate-x-20"
+                        : "opacity-0 translate-x-20"
                   }`}
+                  style={{ transitionDelay: "0.2s" }}
                 >
                   <img
                     src={slide.image}

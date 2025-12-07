@@ -25,7 +25,7 @@ const categories = [
   {
     id: 4,
     name: "Sale",
-    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&h=800&fit=crop&q=80",
+    image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=800&fit=crop&q=80",
     link: "/sale",
   },
 ];
