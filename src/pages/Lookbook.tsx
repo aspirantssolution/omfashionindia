@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { ArrowRight, Play, X } from "lucide-react";
+import { ArrowRight, ZoomIn, X, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog";
 
 interface LookbookImage {
@@ -19,7 +20,15 @@ interface LookbookImage {
   productLink?: string;
 }
 
-const editorialSections = [
+interface EditorialSection {
+  id: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  images: LookbookImage[];
+}
+
+const editorialSections: EditorialSection[] = [
   {
     id: 1,
     title: "Monsoon Dreams",
@@ -118,8 +127,49 @@ const featuredLooks = [
   },
 ];
 
+// Collect all images for lightbox navigation
+const allImages: LookbookImage[] = editorialSections.flatMap((section) => section.images);
+
 const Lookbook = () => {
-  const [selectedImage, setSelectedImage] = useState<LookbookImage | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  const openLightbox = (imageId: number) => {
+    const index = allImages.findIndex((img) => img.id === imageId);
+    setCurrentImageIndex(index >= 0 ? index : 0);
+    setLightboxOpen(true);
+    setIsZoomed(false);
+  };
+
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    setIsZoomed(false);
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
+    setIsZoomed(false);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
+    setIsZoomed(false);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isZoomed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setZoomPosition({ x, y });
+  };
+
+  const toggleZoom = () => {
+    setIsZoomed(!isZoomed);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -127,9 +177,9 @@ const Lookbook = () => {
       <Header />
       <main>
         {/* Hero */}
-        <section className="relative h-[70vh] md:h-[85vh] overflow-hidden">
+        <section className="relative h-[70vh] md:h-[85vh] overflow-hidden group">
           <div
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-[2s] ease-out group-hover:scale-105"
             style={{
               backgroundImage: `url(https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&h=1080&fit=crop&q=80)`,
             }}
@@ -177,46 +227,154 @@ const Lookbook = () => {
                 </p>
               </div>
 
-              {/* Image Grid */}
+              {/* Image Grid with Enhanced Hover Effects */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
                 {section.images.map((image, imageIndex) => (
-                  <Dialog key={image.id}>
-                    <DialogTrigger asChild>
-                      <button
-                        className={`group relative overflow-hidden rounded-lg cursor-zoom-in ${
-                          image.span === "row"
-                            ? "col-span-2"
-                            : image.span === "col"
-                            ? "row-span-2"
-                            : image.span === "both"
-                            ? "col-span-2 row-span-2"
-                            : ""
-                        }`}
-                        style={{
-                          aspectRatio: image.span === "col" ? "3/4" : image.span === "both" ? "16/9" : "3/4",
-                        }}
-                      >
-                        <img
-                          src={image.src}
-                          alt={image.alt}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/10 transition-colors duration-300" />
-                      </button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-4xl p-0 bg-transparent border-0">
-                      <img
-                        src={image.src}
-                        alt={image.alt}
-                        className="w-full h-auto max-h-[90vh] object-contain rounded-lg"
-                      />
-                    </DialogContent>
-                  </Dialog>
+                  <button
+                    key={image.id}
+                    onClick={() => openLightbox(image.id)}
+                    className={`group relative overflow-hidden rounded-lg cursor-pointer ${
+                      image.span === "row"
+                        ? "col-span-2"
+                        : image.span === "col"
+                        ? "row-span-2"
+                        : image.span === "both"
+                        ? "col-span-2 row-span-2"
+                        : ""
+                    }`}
+                    style={{
+                      aspectRatio: image.span === "col" ? "3/4" : image.span === "both" ? "16/9" : "3/4",
+                    }}
+                  >
+                    {/* Image with zoom effect */}
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      className="w-full h-full object-cover transition-all duration-700 ease-out 
+                                 group-hover:scale-110 group-hover:brightness-110"
+                    />
+                    
+                    {/* Gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent 
+                                    opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    
+                    {/* Shine effect */}
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                                    bg-gradient-to-tr from-transparent via-primary-foreground/10 to-transparent
+                                    translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+                    
+                    {/* Zoom icon */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 
+                                    transition-all duration-300 transform group-hover:scale-100 scale-50">
+                      <div className="w-14 h-14 rounded-full bg-background/90 backdrop-blur-sm flex items-center justify-center
+                                      shadow-lg transform transition-transform duration-300 group-hover:scale-110">
+                        <ZoomIn className="h-6 w-6 text-foreground" />
+                      </div>
+                    </div>
+
+                    {/* Caption */}
+                    <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 
+                                    transition-transform duration-500 ease-out">
+                      <p className="text-primary-foreground text-sm font-medium">{image.alt}</p>
+                    </div>
+
+                    {/* Border glow effect */}
+                    <div className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500
+                                    shadow-[inset_0_0_0_2px_hsl(var(--primary)/0.3)]" />
+                  </button>
                 ))}
               </div>
             </div>
           </section>
         ))}
+
+        {/* Lightbox Modal */}
+        {lightboxOpen && (
+          <div className="fixed inset-0 z-50 bg-foreground/95 backdrop-blur-sm flex items-center justify-center">
+            {/* Close button */}
+            <button
+              onClick={closeLightbox}
+              className="absolute top-4 right-4 z-10 w-12 h-12 rounded-full bg-background/10 hover:bg-background/20 
+                         flex items-center justify-center transition-colors duration-300"
+            >
+              <X className="h-6 w-6 text-primary-foreground" />
+            </button>
+
+            {/* Navigation arrows */}
+            <button
+              onClick={prevImage}
+              className="absolute left-4 md:left-8 z-10 w-12 h-12 rounded-full bg-background/10 hover:bg-background/20 
+                         flex items-center justify-center transition-colors duration-300"
+            >
+              <ChevronLeft className="h-6 w-6 text-primary-foreground" />
+            </button>
+            <button
+              onClick={nextImage}
+              className="absolute right-4 md:right-8 z-10 w-12 h-12 rounded-full bg-background/10 hover:bg-background/20 
+                         flex items-center justify-center transition-colors duration-300"
+            >
+              <ChevronRight className="h-6 w-6 text-primary-foreground" />
+            </button>
+
+            {/* Image container with zoom */}
+            <div
+              className={`relative max-w-[90vw] max-h-[85vh] overflow-hidden rounded-lg ${
+                isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+              }`}
+              onClick={toggleZoom}
+              onMouseMove={handleMouseMove}
+            >
+              <img
+                ref={imageRef}
+                src={allImages[currentImageIndex]?.src.replace("w=600", "w=1600").replace("w=800", "w=1600").replace("w=1200", "w=1600")}
+                alt={allImages[currentImageIndex]?.alt}
+                className={`transition-transform duration-300 ease-out ${
+                  isZoomed ? "scale-[2.5]" : "scale-100"
+                }`}
+                style={
+                  isZoomed
+                    ? {
+                        transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                        maxHeight: "85vh",
+                        maxWidth: "90vw",
+                        objectFit: "contain",
+                      }
+                    : {
+                        maxHeight: "85vh",
+                        maxWidth: "90vw",
+                        objectFit: "contain",
+                      }
+                }
+              />
+            </div>
+
+            {/* Image counter */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-primary-foreground/80 text-sm">
+              {currentImageIndex + 1} / {allImages.length}
+            </div>
+
+            {/* Thumbnail strip */}
+            <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-2 max-w-[80vw] overflow-x-auto pb-2">
+              {allImages.map((img, idx) => (
+                <button
+                  key={img.id}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentImageIndex(idx);
+                    setIsZoomed(false);
+                  }}
+                  className={`flex-shrink-0 w-16 h-16 rounded overflow-hidden transition-all duration-300 ${
+                    idx === currentImageIndex
+                      ? "ring-2 ring-primary opacity-100 scale-110"
+                      : "opacity-50 hover:opacity-80"
+                  }`}
+                >
+                  <img src={img.src} alt={img.alt} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Shop The Look */}
         <section className="py-20 md:py-32 bg-secondary">
@@ -239,12 +397,21 @@ const Lookbook = () => {
                     <img
                       src={look.image}
                       alt={look.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="w-full h-full object-cover transition-all duration-700 
+                                 group-hover:scale-110 group-hover:brightness-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent 
+                                    opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    
+                    {/* Animated border */}
+                    <div className="absolute inset-2 rounded-lg border-2 border-primary-foreground/0 
+                                    group-hover:border-primary-foreground/30 transition-all duration-500
+                                    group-hover:inset-4" />
+                    
                     <Link
                       to={look.link}
-                      className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 
+                                 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500"
                     >
                       <Button className="w-full btn-gold">
                         Shop This Look
@@ -252,12 +419,17 @@ const Lookbook = () => {
                       </Button>
                     </Link>
                   </div>
-                  <h3 className="font-display text-xl md:text-2xl font-medium mb-2">
+                  <h3 className="font-display text-xl md:text-2xl font-medium mb-2 
+                                 group-hover:text-primary transition-colors duration-300">
                     {look.title}
                   </h3>
                   <ul className="space-y-1">
-                    {look.products.map((product) => (
-                      <li key={product} className="text-sm text-muted-foreground">
+                    {look.products.map((product, pIndex) => (
+                      <li 
+                        key={product} 
+                        className="text-sm text-muted-foreground transform transition-all duration-300"
+                        style={{ transitionDelay: `${pIndex * 50}ms` }}
+                      >
                         {product}
                       </li>
                     ))}
@@ -289,21 +461,23 @@ const Lookbook = () => {
                   hands that weave, embroider, and transform fabric into art.
                 </p>
                 <Link to="/collections">
-                  <Button className="btn-outline-gold">
+                  <Button className="btn-outline-gold group">
                     Explore The Collection
-                    <ArrowRight className="h-4 w-4 ml-2" />
+                    <ArrowRight className="h-4 w-4 ml-2 transition-transform group-hover:translate-x-1" />
                   </Button>
                 </Link>
               </div>
-              <div className="relative">
+              <div className="relative group">
                 <div className="aspect-[4/5] rounded-lg overflow-hidden">
                   <img
                     src="https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=800&h=1000&fit=crop&q=80"
                     alt="Artisan at work"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
-                <div className="absolute -bottom-6 -left-6 w-48 h-48 md:w-64 md:h-64 rounded-lg overflow-hidden border-4 border-background shadow-lg">
+                <div className="absolute -bottom-6 -left-6 w-48 h-48 md:w-64 md:h-64 rounded-lg overflow-hidden 
+                                border-4 border-background shadow-lg transition-transform duration-500 
+                                group-hover:scale-105 group-hover:-translate-x-2 group-hover:translate-y-2">
                   <img
                     src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=400&h=400&fit=crop&q=80"
                     alt="Fabric detail"
