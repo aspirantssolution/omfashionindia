@@ -19,7 +19,7 @@ const slides: Slide[] = [
     subtitle: "Up to 50% Off",
     cta: "Shop Now",
     image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=1920&h=1080&fit=crop&q=80",
-    link: "/",
+    link: "/sale",
   },
   {
     id: 2,
@@ -27,15 +27,15 @@ const slides: Slide[] = [
     subtitle: "Premium Silk & Chanderi",
     cta: "Explore Wedding Wear",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1920&h=1080&fit=crop&q=80",
-    link: "/",
+    link: "/wedding",
   },
   {
     id: 3,
     title: "Ethnic Elegance",
     subtitle: "Kurtas • Suits • Lehengas",
-    cta: "Shop Om Fashion",
+    cta: "Shop All Collections",
     image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1920&h=1080&fit=crop&q=80",
-    link: "/",
+    link: "/collections",
   },
 ];
 
