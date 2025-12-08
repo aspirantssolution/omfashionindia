@@ -28,7 +28,7 @@ export const NewsletterSection = () => {
         <ScrollReveal>
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="font-display text-3xl md:text-4xl font-light mb-4">
-              Join the Aurelia Family
+              Join the Om Fashion Family
             </h2>
             <p className="text-accent-foreground/80 mb-8">
               Subscribe to receive exclusive offers, early access to new collections, 
