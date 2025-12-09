@@ -9,57 +9,13 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import { Sparkles, Crown, PartyPopper, ShoppingBag, Heart, Star } from "lucide-react";
+import { useMegaNavData } from "@/hooks/useMegaNavData";
 
-// Import product images
-import pinkAnarkali from "@/assets/products/pink-anarkali.jpg";
+// Import fallback images for wedding/festive sections
 import maroonSilkSuit from "@/assets/products/maroon-silk-suit.jpg";
 import greenBandhani from "@/assets/products/green-bandhani.jpg";
-import blueKurtaSet from "@/assets/products/blue-kurta-set.jpg";
 
-const collections = [
-  {
-    title: "Kurta Sets",
-    href: "/collections?category=kurta-sets",
-    description: "Elegant everyday ensembles",
-    image: blueKurtaSet,
-  },
-  {
-    title: "Anarkalis",
-    href: "/collections?category=anarkalis",
-    description: "Flowing grace for special moments",
-    image: pinkAnarkali,
-  },
-  {
-    title: "Silk Suits",
-    href: "/collections?category=silk-suits",
-    description: "Premium silk craftsmanship",
-    image: maroonSilkSuit,
-  },
-  {
-    title: "Bandhani",
-    href: "/collections?category=bandhani",
-    description: "Traditional tie-dye artistry",
-    image: greenBandhani,
-  },
-];
-
-const featuredProducts = [
-  {
-    title: "Pink Anarkali Gown",
-    href: "/product/pink-anarkali",
-    price: "₹8,999",
-    tag: "Bestseller",
-    image: pinkAnarkali,
-  },
-  {
-    title: "Maroon Silk Suit",
-    href: "/product/maroon-silk-suit",
-    price: "₹12,499",
-    tag: "New",
-    image: maroonSilkSuit,
-  },
-];
-
+// Default wedding categories (fallback)
 const weddingCategories = [
   { title: "Bridal Lehengas", href: "/wedding?category=bridal", icon: Crown },
   { title: "Reception Wear", href: "/wedding?category=reception", icon: Sparkles },
@@ -67,6 +23,7 @@ const weddingCategories = [
   { title: "Guest Attire", href: "/wedding?category=guest", icon: Heart },
 ];
 
+// Default festive categories (fallback)
 const festiveCategories = [
   { title: "Diwali Special", href: "/festive?category=diwali", icon: Sparkles },
   { title: "Eid Collection", href: "/festive?category=eid", icon: Star },
@@ -108,6 +65,9 @@ const ListItem = ({
 };
 
 export const MegaNav = () => {
+  // Fetch dynamic data from Shopify with fallbacks
+  const { collections, featuredProducts } = useMegaNavData();
+
   return (
     <NavigationMenu className="hidden lg:flex">
       <NavigationMenuList className="gap-1">

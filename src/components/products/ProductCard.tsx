@@ -33,10 +33,20 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
     : node.tags?.includes('sale') ? 20 : 0; // Default 20% for tagged sale items
 
+  // Check if product has multiple variants (sizes)
+  const hasMultipleVariants = (node.variants?.edges?.length || 0) > 1;
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
+    // If product has multiple variants (sizes), open QuickView for selection
+    if (hasMultipleVariants) {
+      setQuickViewOpen(true);
+      return;
+    }
+
+    // Single variant - add directly to cart
     if (!firstVariant) return;
 
     const cartItem: CartItem = {
