@@ -509,8 +509,8 @@ const Lookbook = () => {
               <div className="relative group">
                 <div className="aspect-[4/5] rounded-lg overflow-hidden">
                   <img
-                    src="https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=800&h=1000&fit=crop&q=80"
-                    alt="Artisan at work"
+                    src={ethnicAccessories}
+                    alt="Ethnic Accessories Collection"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
@@ -518,9 +518,9 @@ const Lookbook = () => {
                                 border-4 border-background shadow-lg transition-transform duration-500 
                                 group-hover:scale-105 group-hover:-translate-x-2 group-hover:translate-y-2">
                   <img
-                    src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=400&h=400&fit=crop&q=80"
-                    alt="Fabric detail"
-                    className="w-full h-full object-cover"
+                    src={redLehenga}
+                    alt="Bridal Lehenga Detail"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               </div>
