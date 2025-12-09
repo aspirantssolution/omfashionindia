@@ -12,11 +12,13 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
-// Import new lookbook images
+// Import lookbook images
 import peachSaree from "@/assets/lookbook/peach-saree.png";
 import champagneLehenga from "@/assets/lookbook/champagne-lehenga.png";
 import greenSalwarKameez from "@/assets/lookbook/green-salwar-kameez.png";
 import redLehenga from "@/assets/lookbook/red-lehenga.png";
+import ethnicAccessories from "@/assets/lookbook/ethnic-accessories.png";
+import jewelryCollection from "@/assets/lookbook/jewelry-collection.png";
 
 interface LookbookImage {
   id: number;
@@ -43,19 +45,19 @@ const editorialSections: EditorialSection[] = [
     images: [
       {
         id: 1,
-        src: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&h=1200&fit=crop&q=80",
-        alt: "Model in flowing ethnic wear",
+        src: greenSalwarKameez,
+        alt: "Emerald Green Salwar Kameez",
         span: "row",
       },
       {
         id: 2,
-        src: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop&q=80",
-        alt: "Traditional silk saree",
+        src: peachSaree,
+        alt: "Peach Embroidered Suit",
       },
       {
         id: 3,
-        src: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&h=800&fit=crop&q=80",
-        alt: "Embroidered kurta detail",
+        src: jewelryCollection,
+        alt: "Traditional Jewelry Collection",
       },
     ],
   },
@@ -97,19 +99,20 @@ const editorialSections: EditorialSection[] = [
     images: [
       {
         id: 4,
-        src: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=600&h=900&fit=crop&q=80",
-        alt: "Golden festive wear",
+        src: jewelryCollection,
+        alt: "Traditional Gold Jewelry Collection",
+        span: "row",
       },
       {
         id: 5,
-        src: "https://images.unsplash.com/photo-1609748340878-f98f30805a84?w=800&h=600&fit=crop&q=80",
-        alt: "Jewelry and textile detail",
+        src: ethnicAccessories,
+        alt: "Ethnic Accessories and Textiles",
         span: "col",
       },
       {
         id: 6,
-        src: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&h=900&fit=crop&q=80",
-        alt: "Evening celebration wear",
+        src: champagneLehenga,
+        alt: "Champagne Bridal Lehenga",
       },
     ],
   },
@@ -121,19 +124,19 @@ const editorialSections: EditorialSection[] = [
     images: [
       {
         id: 7,
-        src: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1200&h=800&fit=crop&q=80",
-        alt: "Traditional craft in modern design",
+        src: greenSalwarKameez,
+        alt: "Emerald Green Traditional Wear",
         span: "both",
       },
       {
         id: 8,
-        src: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=600&h=800&fit=crop&q=80",
-        alt: "Hand embroidery detail",
+        src: peachSaree,
+        alt: "Peach Embroidered Salwar Suit",
       },
       {
         id: 9,
-        src: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?w=600&h=800&fit=crop&q=80",
-        alt: "Artisan craftsmanship",
+        src: redLehenga,
+        alt: "Royal Red Bridal Lehenga",
       },
     ],
   },
@@ -143,22 +146,22 @@ const featuredLooks = [
   {
     id: 1,
     title: "The Wedding Guest",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&h=1000&fit=crop&q=80",
-    products: ["Pink Anarkali Suit", "Gold Jhumkas", "Embroidered Clutch"],
+    image: redLehenga,
+    products: ["Red Bridal Lehenga", "Gold Jhumkas", "Embroidered Clutch"],
     link: "/wedding",
   },
   {
     id: 2,
     title: "Festival Ready",
-    image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&h=1000&fit=crop&q=80",
-    products: ["Yellow Floral Dress", "Statement Bangles", "Kolhapuri Heels"],
+    image: greenSalwarKameez,
+    products: ["Emerald Salwar Suit", "Statement Bangles", "Kolhapuri Heels"],
     link: "/festive",
   },
   {
     id: 3,
     title: "Office Elegance",
-    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=800&h=1000&fit=crop&q=80",
-    products: ["Blue Kurta Set", "Minimal Studs", "Leather Tote"],
+    image: champagneLehenga,
+    products: ["Champagne Lehenga", "Minimal Studs", "Pearl Clutch"],
     link: "/collections",
   },
 ];
