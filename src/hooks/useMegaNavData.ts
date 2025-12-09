@@ -53,6 +53,35 @@ const DEFAULT_FEATURED_PRODUCTS = [
   },
 ];
 
+// Default fallback wedding categories
+const DEFAULT_WEDDING_CATEGORIES = [
+  { title: "Bridal Lehengas", href: "/wedding?category=bridal", handle: "bridal" },
+  { title: "Reception Wear", href: "/wedding?category=reception", handle: "reception" },
+  { title: "Sangeet Collection", href: "/wedding?category=sangeet", handle: "sangeet" },
+  { title: "Guest Attire", href: "/wedding?category=guest", handle: "guest" },
+];
+
+// Default fallback festive categories
+const DEFAULT_FESTIVE_CATEGORIES = [
+  { title: "Diwali Special", href: "/festive?category=diwali", handle: "diwali" },
+  { title: "Eid Collection", href: "/festive?category=eid", handle: "eid" },
+  { title: "Holi Celebration", href: "/festive?category=holi", handle: "holi" },
+  { title: "Navratri Looks", href: "/festive?category=navratri", handle: "navratri" },
+];
+
+// Default featured images for wedding/festive sections
+const DEFAULT_WEDDING_IMAGE = {
+  url: "",
+  title: "Bridal Edit 2024",
+  description: "Explore the complete collection",
+};
+
+const DEFAULT_FESTIVE_IMAGE = {
+  url: "",
+  title: "Festival Season",
+  description: "Celebrate in style",
+};
+
 export interface CollectionItem {
   title: string;
   href: string;
@@ -66,6 +95,19 @@ export interface FeaturedProduct {
   price: string;
   tag?: string;
   image: string;
+}
+
+export interface CategoryItem {
+  title: string;
+  href: string;
+  handle: string;
+  image?: string;
+}
+
+export interface FeaturedImage {
+  url: string;
+  title: string;
+  description: string;
 }
 
 // GraphQL query to fetch collections
@@ -121,22 +163,41 @@ const FEATURED_PRODUCTS_QUERY = `
 export function useMegaNavData() {
   const [collections, setCollections] = useState<CollectionItem[]>(DEFAULT_COLLECTIONS);
   const [featuredProducts, setFeaturedProducts] = useState<FeaturedProduct[]>(DEFAULT_FEATURED_PRODUCTS);
+  const [weddingCategories, setWeddingCategories] = useState<CategoryItem[]>(DEFAULT_WEDDING_CATEGORIES);
+  const [festiveCategories, setFestiveCategories] = useState<CategoryItem[]>(DEFAULT_FESTIVE_CATEGORIES);
+  const [weddingFeaturedImage, setWeddingFeaturedImage] = useState<FeaturedImage>(DEFAULT_WEDDING_IMAGE);
+  const [festiveFeaturedImage, setFestiveFeaturedImage] = useState<FeaturedImage>(DEFAULT_FESTIVE_IMAGE);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        // Fetch collections from Shopify
-        const collectionsData = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 10 });
+        // Fetch all collections from Shopify
+        const collectionsData = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 30 });
         
         if (collectionsData?.data?.collections?.edges) {
-          const shopifyCollections = collectionsData.data.collections.edges
+          const allCollections = collectionsData.data.collections.edges;
+          
+          // Filter for main collections (exclude hero, wedding, festive specific ones)
+          const mainCollections = allCollections
             .filter((edge: any) => {
               const title = edge.node.title.toLowerCase();
-              // Exclude hero collections and any without images
-              return !title.includes('hero') && edge.node.image?.url;
+              const handle = edge.node.handle.toLowerCase();
+              // Exclude hero, wedding-specific, and festive-specific collections
+              return !title.includes('hero') && 
+                     !handle.includes('bridal') && 
+                     !handle.includes('reception') && 
+                     !handle.includes('sangeet') && 
+                     !handle.includes('guest') &&
+                     !handle.includes('diwali') && 
+                     !handle.includes('eid') && 
+                     !handle.includes('holi') && 
+                     !handle.includes('navratri') &&
+                     !handle.includes('wedding') &&
+                     !handle.includes('festive') &&
+                     edge.node.image?.url;
             })
-            .slice(0, 4) // Take first 4 collections
+            .slice(0, 4)
             .map((edge: any) => ({
               title: edge.node.title,
               href: `/collections?category=${edge.node.handle}`,
@@ -144,9 +205,80 @@ export function useMegaNavData() {
               image: edge.node.image.url,
             }));
 
-          // Only replace if Shopify has collections
-          if (shopifyCollections.length > 0) {
-            setCollections(shopifyCollections);
+          if (mainCollections.length > 0) {
+            setCollections(mainCollections);
+          }
+
+          // Filter for wedding categories
+          const weddingCats = allCollections
+            .filter((edge: any) => {
+              const handle = edge.node.handle.toLowerCase();
+              return handle.includes('bridal') || 
+                     handle.includes('reception') || 
+                     handle.includes('sangeet') || 
+                     handle.includes('guest-attire') ||
+                     (handle.includes('wedding') && !handle.includes('festive'));
+            })
+            .slice(0, 4)
+            .map((edge: any) => ({
+              title: edge.node.title,
+              href: `/wedding?category=${edge.node.handle}`,
+              handle: edge.node.handle,
+              image: edge.node.image?.url,
+            }));
+
+          if (weddingCats.length > 0) {
+            setWeddingCategories(weddingCats);
+          }
+
+          // Get wedding featured image from a wedding collection with image
+          const weddingCollection = allCollections.find((edge: any) => {
+            const handle = edge.node.handle.toLowerCase();
+            return (handle.includes('wedding') || handle.includes('bridal')) && edge.node.image?.url;
+          });
+          
+          if (weddingCollection) {
+            setWeddingFeaturedImage({
+              url: weddingCollection.node.image.url,
+              title: weddingCollection.node.title,
+              description: weddingCollection.node.description || "Explore the complete collection",
+            });
+          }
+
+          // Filter for festive categories
+          const festiveCats = allCollections
+            .filter((edge: any) => {
+              const handle = edge.node.handle.toLowerCase();
+              return handle.includes('diwali') || 
+                     handle.includes('eid') || 
+                     handle.includes('holi') || 
+                     handle.includes('navratri') ||
+                     (handle.includes('festive') && !handle.includes('wedding'));
+            })
+            .slice(0, 4)
+            .map((edge: any) => ({
+              title: edge.node.title,
+              href: `/festive?category=${edge.node.handle}`,
+              handle: edge.node.handle,
+              image: edge.node.image?.url,
+            }));
+
+          if (festiveCats.length > 0) {
+            setFestiveCategories(festiveCats);
+          }
+
+          // Get festive featured image from a festive collection with image
+          const festiveCollection = allCollections.find((edge: any) => {
+            const handle = edge.node.handle.toLowerCase();
+            return (handle.includes('festive') || handle.includes('diwali') || handle.includes('navratri')) && edge.node.image?.url;
+          });
+          
+          if (festiveCollection) {
+            setFestiveFeaturedImage({
+              url: festiveCollection.node.image.url,
+              title: festiveCollection.node.title,
+              description: festiveCollection.node.description || "Celebrate in style",
+            });
           }
         }
 
@@ -159,12 +291,11 @@ export function useMegaNavData() {
         if (featuredData?.data?.products?.edges) {
           const shopifyFeatured = featuredData.data.products.edges
             .filter((edge: any) => edge.node.images?.edges?.[0]?.node?.url)
-            .slice(0, 2) // Take first 2 featured products
+            .slice(0, 2)
             .map((edge: any) => {
               const price = edge.node.priceRange?.minVariantPrice;
               const tags = edge.node.tags || [];
               
-              // Determine tag to display
               let displayTag = "";
               if (tags.includes('bestseller')) displayTag = "Bestseller";
               else if (tags.includes('new')) displayTag = "New";
@@ -179,14 +310,12 @@ export function useMegaNavData() {
               };
             });
 
-          // Only replace if Shopify has featured products
           if (shopifyFeatured.length > 0) {
             setFeaturedProducts(shopifyFeatured);
           }
         }
       } catch (error) {
         console.error("Error fetching mega nav data:", error);
-        // Keep fallback data on error
       } finally {
         setIsLoading(false);
       }
@@ -195,5 +324,13 @@ export function useMegaNavData() {
     fetchData();
   }, []);
 
-  return { collections, featuredProducts, isLoading };
+  return { 
+    collections, 
+    featuredProducts, 
+    weddingCategories, 
+    festiveCategories, 
+    weddingFeaturedImage, 
+    festiveFeaturedImage, 
+    isLoading 
+  };
 }

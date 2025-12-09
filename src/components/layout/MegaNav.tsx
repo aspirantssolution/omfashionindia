@@ -9,27 +9,22 @@ import {
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
 import { Sparkles, Crown, PartyPopper, ShoppingBag, Heart, Star } from "lucide-react";
-import { useMegaNavData } from "@/hooks/useMegaNavData";
+import { useMegaNavData, CategoryItem } from "@/hooks/useMegaNavData";
 
 // Import fallback images for wedding/festive sections
 import maroonSilkSuit from "@/assets/products/maroon-silk-suit.jpg";
 import greenBandhani from "@/assets/products/green-bandhani.jpg";
 
-// Default wedding categories (fallback)
-const weddingCategories = [
-  { title: "Bridal Lehengas", href: "/wedding?category=bridal", icon: Crown },
-  { title: "Reception Wear", href: "/wedding?category=reception", icon: Sparkles },
-  { title: "Sangeet Collection", href: "/wedding?category=sangeet", icon: PartyPopper },
-  { title: "Guest Attire", href: "/wedding?category=guest", icon: Heart },
-];
-
-// Default festive categories (fallback)
-const festiveCategories = [
-  { title: "Diwali Special", href: "/festive?category=diwali", icon: Sparkles },
-  { title: "Eid Collection", href: "/festive?category=eid", icon: Star },
-  { title: "Holi Celebration", href: "/festive?category=holi", icon: PartyPopper },
-  { title: "Navratri Looks", href: "/festive?category=navratri", icon: Crown },
-];
+// Icon mapping for dynamic categories
+const getCategoryIcon = (handle: string) => {
+  const lowerHandle = handle.toLowerCase();
+  if (lowerHandle.includes('bridal') || lowerHandle.includes('navratri')) return Crown;
+  if (lowerHandle.includes('reception') || lowerHandle.includes('diwali') || lowerHandle.includes('sparkle')) return Sparkles;
+  if (lowerHandle.includes('sangeet') || lowerHandle.includes('holi') || lowerHandle.includes('party')) return PartyPopper;
+  if (lowerHandle.includes('guest') || lowerHandle.includes('heart')) return Heart;
+  if (lowerHandle.includes('eid') || lowerHandle.includes('star')) return Star;
+  return Sparkles; // Default icon
+};
 
 const ListItem = ({
   className,
@@ -66,7 +61,14 @@ const ListItem = ({
 
 export const MegaNav = () => {
   // Fetch dynamic data from Shopify with fallbacks
-  const { collections, featuredProducts } = useMegaNavData();
+  const { 
+    collections, 
+    featuredProducts, 
+    weddingCategories, 
+    festiveCategories,
+    weddingFeaturedImage,
+    festiveFeaturedImage 
+  } = useMegaNavData();
 
   return (
     <NavigationMenu className="hidden lg:flex">
@@ -175,19 +177,22 @@ export const MegaNav = () => {
                   Wedding Categories
                 </h3>
                 <ul className="space-y-1">
-                  {weddingCategories.map((category) => (
-                    <li key={category.title}>
-                      <Link
-                        to={category.href}
-                        className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
-                      >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                          <category.icon className="h-5 w-5 text-primary" />
-                        </div>
-                        <span className="text-sm font-medium">{category.title}</span>
-                      </Link>
-                    </li>
-                  ))}
+                  {weddingCategories.map((category) => {
+                    const IconComponent = getCategoryIcon(category.handle);
+                    return (
+                      <li key={category.title}>
+                        <Link
+                          to={category.href}
+                          className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
+                        >
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                            <IconComponent className="h-5 w-5 text-primary" />
+                          </div>
+                          <span className="text-sm font-medium">{category.title}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
@@ -197,16 +202,16 @@ export const MegaNav = () => {
                 className="group relative overflow-hidden rounded-xl"
               >
                 <img
-                  src={maroonSilkSuit}
+                  src={weddingFeaturedImage.url || maroonSilkSuit}
                   alt="Wedding Collection"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <h4 className="font-display text-xl font-medium text-white">
-                    Bridal Edit 2024
+                    {weddingFeaturedImage.title}
                   </h4>
-                  <p className="text-sm text-white/80">Explore the complete collection</p>
+                  <p className="text-sm text-white/80">{weddingFeaturedImage.description}</p>
                 </div>
               </Link>
             </div>
@@ -226,19 +231,22 @@ export const MegaNav = () => {
                   Festive Categories
                 </h3>
                 <ul className="space-y-1">
-                  {festiveCategories.map((category) => (
-                    <li key={category.title}>
-                      <Link
-                        to={category.href}
-                        className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
-                      >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-rose/20">
-                          <category.icon className="h-5 w-5 text-[hsl(var(--brand-rose))]" />
-                        </div>
-                        <span className="text-sm font-medium">{category.title}</span>
-                      </Link>
-                    </li>
-                  ))}
+                  {festiveCategories.map((category) => {
+                    const IconComponent = getCategoryIcon(category.handle);
+                    return (
+                      <li key={category.title}>
+                        <Link
+                          to={category.href}
+                          className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
+                        >
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-rose/20">
+                            <IconComponent className="h-5 w-5 text-[hsl(var(--brand-rose))]" />
+                          </div>
+                          <span className="text-sm font-medium">{category.title}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
@@ -248,16 +256,16 @@ export const MegaNav = () => {
                 className="group relative overflow-hidden rounded-xl"
               >
                 <img
-                  src={greenBandhani}
+                  src={festiveFeaturedImage.url || greenBandhani}
                   alt="Festive Collection"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
                   <h4 className="font-display text-xl font-medium text-white">
-                    Festival Season
+                    {festiveFeaturedImage.title}
                   </h4>
-                  <p className="text-sm text-white/80">Celebrate in style</p>
+                  <p className="text-sm text-white/80">{festiveFeaturedImage.description}</p>
                 </div>
               </Link>
             </div>
