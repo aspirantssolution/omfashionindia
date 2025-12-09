@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { storefrontApiRequest } from "@/lib/shopify";
-import pinkAnarkaliImage from "@/assets/hero/pink-anarkali.png";
+
+// Import fallback images
+import pinkAnarkali from "@/assets/products/pink-anarkali.jpg";
+import maroonSilkSuit from "@/assets/products/maroon-silk-suit.jpg";
+import greenBandhani from "@/assets/products/green-bandhani.jpg";
+import blueKurtaSet from "@/assets/products/blue-kurta-set.jpg";
 
 export interface Category {
   id: number | string;
@@ -9,37 +14,37 @@ export interface Category {
   link: string;
 }
 
-// Default categories - fallback if Shopify doesn't have category collections
+// Default categories with local images - fallback if Shopify doesn't have category collections
 const DEFAULT_CATEGORIES: Category[] = [
   {
     id: 1,
     name: "Kurtas & Suits",
-    image: pinkAnarkaliImage,
-    link: "/collections",
+    image: blueKurtaSet,
+    link: "/collections?category=kurta-sets",
   },
   {
     id: 2,
     name: "Wedding Wear",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop&q=80",
+    image: maroonSilkSuit,
     link: "/wedding",
   },
   {
     id: 3,
     name: "Festive Collection",
-    image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=600&h=800&fit=crop&q=80",
+    image: greenBandhani,
     link: "/festive",
   },
   {
     id: 4,
-    name: "Sale",
-    image: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=600&h=800&fit=crop&q=80",
-    link: "/sale",
+    name: "Anarkalis",
+    image: pinkAnarkali,
+    link: "/collections?category=anarkalis",
   },
 ];
 
 const COLLECTIONS_QUERY = `
   query GetCollections($first: Int!) {
-    collections(first: $first, query: "NOT title:hero") {
+    collections(first: $first) {
       edges {
         node {
           id
@@ -75,27 +80,45 @@ export function useCategories() {
     async function loadCategories() {
       try {
         // Fetch collections from Shopify
-        const data = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 8 });
+        const data = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 10 });
         
         if (data?.data?.collections?.edges) {
           const shopifyCollections = data.data.collections.edges as ShopifyCollection[];
           
-          // Filter collections that have images
-          const validCollections = shopifyCollections.filter(
-            (c) => c.node.image?.url
-          );
+          // Filter collections that have images and exclude hero/system collections
+          const validCollections = shopifyCollections.filter((c) => {
+            const title = c.node.title.toLowerCase();
+            const handle = c.node.handle.toLowerCase();
+            return c.node.image?.url && 
+                   !title.includes('hero') && 
+                   !handle.includes('hero');
+          });
           
-          if (validCollections.length > 0) {
-            const shopifyCategories = validCollections.map((collection, index) => ({
+          if (validCollections.length >= 4) {
+            // Use Shopify collections if we have at least 4
+            const shopifyCategories = validCollections.slice(0, 4).map((collection) => ({
               id: collection.node.id,
               name: collection.node.title,
               image: collection.node.image!.url,
-              link: `/collections/${collection.node.handle}`,
+              link: `/collections?category=${collection.node.handle}`,
             }));
             setCategories(shopifyCategories);
+          } else if (validCollections.length > 0) {
+            // Merge Shopify collections with fallbacks to reach 4 categories
+            const shopifyCategories = validCollections.map((collection) => ({
+              id: collection.node.id,
+              name: collection.node.title,
+              image: collection.node.image!.url,
+              link: `/collections?category=${collection.node.handle}`,
+            }));
+            
+            // Add fallbacks to fill remaining spots
+            const remaining = 4 - shopifyCategories.length;
+            const fallbacks = DEFAULT_CATEGORIES.slice(-remaining);
+            setCategories([...shopifyCategories, ...fallbacks]);
           }
+          // If no valid collections, keep default categories
         }
-        // If no collections with images found, keep default categories
       } catch (error) {
         console.log("Using default categories:", error);
         // Keep default categories on error
