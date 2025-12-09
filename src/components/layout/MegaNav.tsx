@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Sparkles, Crown, PartyPopper, ShoppingBag, Heart, Star } from "lucide-react";
 import { useMegaNavData, CategoryItem } from "@/hooks/useMegaNavData";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Import fallback images for wedding/festive sections
 import maroonSilkSuit from "@/assets/products/maroon-silk-suit.jpg";
@@ -25,6 +26,30 @@ const getCategoryIcon = (handle: string) => {
   if (lowerHandle.includes('eid') || lowerHandle.includes('star')) return Star;
   return Sparkles; // Default icon
 };
+
+// Skeleton components for loading states
+const CollectionCardSkeleton = () => (
+  <div className="relative overflow-hidden rounded-lg aspect-[4/3]">
+    <Skeleton className="absolute inset-0 w-full h-full" />
+  </div>
+);
+
+const FeaturedProductSkeleton = () => (
+  <div className="flex gap-3 rounded-lg p-2">
+    <Skeleton className="h-20 w-16 flex-shrink-0 rounded-md" />
+    <div className="flex-1 space-y-2">
+      <Skeleton className="h-4 w-3/4" />
+      <Skeleton className="h-4 w-1/2" />
+    </div>
+  </div>
+);
+
+const CategoryItemSkeleton = () => (
+  <li className="flex items-center gap-3 rounded-lg p-3">
+    <Skeleton className="h-10 w-10 rounded-full" />
+    <Skeleton className="h-4 w-24" />
+  </li>
+);
 
 const ListItem = ({
   className,
@@ -67,7 +92,8 @@ export const MegaNav = () => {
     weddingCategories, 
     festiveCategories,
     weddingFeaturedImage,
-    festiveFeaturedImage 
+    festiveFeaturedImage,
+    isLoading
   } = useMegaNavData();
 
   return (
@@ -96,26 +122,35 @@ export const MegaNav = () => {
                   Shop by Category
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  {collections.map((collection) => (
-                    <Link
-                      key={collection.title}
-                      to={collection.href}
-                      className="group relative overflow-hidden rounded-lg aspect-[4/3]"
-                    >
-                      <img
-                        src={collection.image}
-                        alt={collection.title}
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
-                      <div className="absolute bottom-0 left-0 right-0 p-3">
-                        <h4 className="font-display text-lg font-medium text-white">
-                          {collection.title}
-                        </h4>
-                        <p className="text-xs text-white/80">{collection.description}</p>
-                      </div>
-                    </Link>
-                  ))}
+                  {isLoading ? (
+                    <>
+                      <CollectionCardSkeleton />
+                      <CollectionCardSkeleton />
+                      <CollectionCardSkeleton />
+                      <CollectionCardSkeleton />
+                    </>
+                  ) : (
+                    collections.map((collection) => (
+                      <Link
+                        key={collection.title}
+                        to={collection.href}
+                        className="group relative overflow-hidden rounded-lg aspect-[4/3]"
+                      >
+                        <img
+                          src={collection.image}
+                          alt={collection.title}
+                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
+                        <div className="absolute bottom-0 left-0 right-0 p-3">
+                          <h4 className="font-display text-lg font-medium text-white">
+                            {collection.title}
+                          </h4>
+                          <p className="text-xs text-white/80">{collection.description}</p>
+                        </div>
+                      </Link>
+                    ))
+                  )}
                 </div>
                 <Link
                   to="/collections"
@@ -132,32 +167,39 @@ export const MegaNav = () => {
                   Featured Products
                 </h3>
                 <div className="space-y-3">
-                  {featuredProducts.map((product) => (
-                    <Link
-                      key={product.title}
-                      to={product.href}
-                      className="group flex gap-3 rounded-lg p-2 transition-colors hover:bg-secondary/50"
-                    >
-                      <div className="relative h-20 w-16 flex-shrink-0 overflow-hidden rounded-md">
-                        <img
-                          src={product.image}
-                          alt={product.title}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        {product.tag && (
-                          <span className="absolute top-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                            {product.tag}
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-medium group-hover:text-primary transition-colors">
-                          {product.title}
-                        </h4>
-                        <p className="text-sm font-semibold text-primary">{product.price}</p>
-                      </div>
-                    </Link>
-                  ))}
+                  {isLoading ? (
+                    <>
+                      <FeaturedProductSkeleton />
+                      <FeaturedProductSkeleton />
+                    </>
+                  ) : (
+                    featuredProducts.map((product) => (
+                      <Link
+                        key={product.title}
+                        to={product.href}
+                        className="group flex gap-3 rounded-lg p-2 transition-colors hover:bg-secondary/50"
+                      >
+                        <div className="relative h-20 w-16 flex-shrink-0 overflow-hidden rounded-md">
+                          <img
+                            src={product.image}
+                            alt={product.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          {product.tag && (
+                            <span className="absolute top-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                              {product.tag}
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-medium group-hover:text-primary transition-colors">
+                            {product.title}
+                          </h4>
+                          <p className="text-sm font-semibold text-primary">{product.price}</p>
+                        </div>
+                      </Link>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -177,22 +219,31 @@ export const MegaNav = () => {
                   Wedding Categories
                 </h3>
                 <ul className="space-y-1">
-                  {weddingCategories.map((category) => {
-                    const IconComponent = getCategoryIcon(category.handle);
-                    return (
-                      <li key={category.title}>
-                        <Link
-                          to={category.href}
-                          className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
-                        >
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                            <IconComponent className="h-5 w-5 text-primary" />
-                          </div>
-                          <span className="text-sm font-medium">{category.title}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {isLoading ? (
+                    <>
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                    </>
+                  ) : (
+                    weddingCategories.map((category) => {
+                      const IconComponent = getCategoryIcon(category.handle);
+                      return (
+                        <li key={category.title}>
+                          <Link
+                            to={category.href}
+                            className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
+                          >
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                              <IconComponent className="h-5 w-5 text-primary" />
+                            </div>
+                            <span className="text-sm font-medium">{category.title}</span>
+                          </Link>
+                        </li>
+                      );
+                    })
+                  )}
                 </ul>
               </div>
 
@@ -231,22 +282,31 @@ export const MegaNav = () => {
                   Festive Categories
                 </h3>
                 <ul className="space-y-1">
-                  {festiveCategories.map((category) => {
-                    const IconComponent = getCategoryIcon(category.handle);
-                    return (
-                      <li key={category.title}>
-                        <Link
-                          to={category.href}
-                          className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
-                        >
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-rose/20">
-                            <IconComponent className="h-5 w-5 text-[hsl(var(--brand-rose))]" />
-                          </div>
-                          <span className="text-sm font-medium">{category.title}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {isLoading ? (
+                    <>
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                      <CategoryItemSkeleton />
+                    </>
+                  ) : (
+                    festiveCategories.map((category) => {
+                      const IconComponent = getCategoryIcon(category.handle);
+                      return (
+                        <li key={category.title}>
+                          <Link
+                            to={category.href}
+                            className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
+                          >
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-rose/20">
+                              <IconComponent className="h-5 w-5 text-[hsl(var(--brand-rose))]" />
+                            </div>
+                            <span className="text-sm font-medium">{category.title}</span>
+                          </Link>
+                        </li>
+                      );
+                    })
+                  )}
                 </ul>
               </div>
 
