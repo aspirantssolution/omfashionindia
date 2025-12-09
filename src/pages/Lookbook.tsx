@@ -286,7 +286,7 @@ const Lookbook = () => {
                     <img
                       src={image.src}
                       alt={image.alt}
-                      className="w-full h-full object-cover transition-all duration-700 ease-out 
+                      className="w-full h-full object-cover object-top transition-all duration-700 ease-out 
                                  group-hover:scale-110 group-hover:brightness-110"
                     />
                     
