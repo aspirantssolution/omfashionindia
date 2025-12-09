@@ -12,6 +12,12 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
+// Import new lookbook images
+import peachSaree from "@/assets/lookbook/peach-saree.png";
+import champagneLehenga from "@/assets/lookbook/champagne-lehenga.png";
+import greenSalwarKameez from "@/assets/lookbook/green-salwar-kameez.png";
+import redLehenga from "@/assets/lookbook/red-lehenga.png";
+
 interface LookbookImage {
   id: number;
   src: string;
@@ -55,6 +61,36 @@ const editorialSections: EditorialSection[] = [
   },
   {
     id: 2,
+    title: "Regal Elegance",
+    subtitle: "Timeless pieces for the modern royal",
+    description: "Discover our exclusive collection featuring intricate embroidery, luxurious fabrics, and designs that celebrate the grace of Indian craftsmanship.",
+    images: [
+      {
+        id: 10,
+        src: peachSaree,
+        alt: "Peach Embroidered Salwar Suit",
+        span: "row",
+      },
+      {
+        id: 11,
+        src: champagneLehenga,
+        alt: "Champagne Gold Bridal Lehenga",
+      },
+      {
+        id: 12,
+        src: greenSalwarKameez,
+        alt: "Emerald Green Salwar Kameez",
+      },
+      {
+        id: 13,
+        src: redLehenga,
+        alt: "Royal Red Bridal Lehenga",
+        span: "row",
+      },
+    ],
+  },
+  {
+    id: 3,
     title: "Golden Hour",
     subtitle: "Where tradition meets twilight magic",
     description: "Capturing the ethereal beauty of dusk, our festive collection glimmers with gold thread work and warm sunset tones.",
@@ -78,7 +114,7 @@ const editorialSections: EditorialSection[] = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     title: "Heritage Reimagined",
     subtitle: "Ancient crafts through a contemporary lens",
     description: "We honor the artisans who keep traditional techniques alive, reimagining timeless crafts for the modern woman.",
