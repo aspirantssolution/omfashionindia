@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { useRef, useState, useEffect } from "react";
 import { useCategories, Category } from "@/hooks/useCategories";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ParallaxCategoryCardProps {
   category: Category;
@@ -68,8 +69,14 @@ const ParallaxCategoryCard = ({ category, index }: ParallaxCategoryCardProps) =>
   );
 };
 
+const CategorySkeleton = () => (
+  <div className="aspect-[3/4] rounded-lg overflow-hidden">
+    <Skeleton className="w-full h-full" />
+  </div>
+);
+
 export const CategorySection = () => {
-  const { categories } = useCategories();
+  const { categories, isLoading } = useCategories();
 
   return (
     <section className="py-16 md:py-24 bg-background">
@@ -84,13 +91,22 @@ export const CategorySection = () => {
         </ScrollReveal>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {categories.map((category, index) => (
-            <ParallaxCategoryCard 
-              key={category.id} 
-              category={category} 
-              index={index} 
-            />
-          ))}
+          {isLoading ? (
+            <>
+              <CategorySkeleton />
+              <CategorySkeleton />
+              <CategorySkeleton />
+              <CategorySkeleton />
+            </>
+          ) : (
+            categories.map((category, index) => (
+              <ParallaxCategoryCard 
+                key={category.id} 
+                category={category} 
+                index={index} 
+              />
+            ))
+          )}
         </div>
       </div>
     </section>
