@@ -12,8 +12,23 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle, Facebook, Instagram } from "lucide-react";
 import { toast } from "sonner";
+
+const contactInfo = {
+  phones: [
+    { label: "Phone", number: "+91 522 363 0744" },
+    { label: "Mobile", number: "0522 471 2256" },
+    { label: "Home", number: "+91 94543 68875" },
+  ],
+  address: "Om Fashion, Lucknow",
+  mapLink: "https://maps.app.goo.gl/f4fS26EjrVksYJ149",
+  mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.8761!2d80.9465!3d26.8508!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sOm%20Fashion!5e0!3m2!1sen!2sin!4v1234567890",
+  socialLinks: [
+    { icon: Instagram, href: "https://www.instagram.com/omfashionlucknow", label: "Instagram" },
+    { icon: Facebook, href: "https://www.facebook.com/share/17ka4pUEQS/", label: "Facebook" },
+  ],
+};
 
 const faqs = [
   {
@@ -183,8 +198,14 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-medium mb-1">Call Us</h3>
-                    <p className="text-muted-foreground">+91 98765 43210</p>
-                    <p className="text-muted-foreground">+91 98765 43211</p>
+                    {contactInfo.phones.map((phone) => (
+                      <p key={phone.label} className="text-muted-foreground">
+                        <span className="text-xs text-muted-foreground/70">{phone.label}: </span>
+                        <a href={`tel:${phone.number.replace(/\s/g, '')}`} className="hover:text-primary transition-colors">
+                          {phone.number}
+                        </a>
+                      </p>
+                    ))}
                   </div>
                 </div>
 
@@ -194,11 +215,15 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-medium mb-1">Visit Us</h3>
-                    <p className="text-muted-foreground">
-                      123 Fashion Street, Linking Road
-                      <br />
-                      Mumbai, Maharashtra 400050
-                    </p>
+                    <p className="text-muted-foreground">{contactInfo.address}</p>
+                    <a 
+                      href={contactInfo.mapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-primary hover:underline text-sm mt-1 inline-block"
+                    >
+                      Get Directions →
+                    </a>
                   </div>
                 </div>
 
@@ -215,10 +240,36 @@ const Contact = () => {
                     </p>
                   </div>
                 </div>
+
+                {/* Social Media Links */}
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Instagram className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium mb-2">Follow Us</h3>
+                    <div className="flex gap-3">
+                      {contactInfo.socialLinks.map((social) => (
+                        <a
+                          key={social.label}
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
+                                   text-muted-foreground hover:bg-primary hover:text-primary-foreground 
+                                   transition-all duration-300"
+                          aria-label={social.label}
+                        >
+                          <social.icon className="h-4 w-4" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Why Contact Us */}
-              <div className="bg-secondary rounded-lg p-6">
+              <div className="bg-secondary rounded-lg p-6 mb-6">
                 <h3 className="font-display text-lg font-medium mb-4">
                   Why Contact Us?
                 </h3>
@@ -235,6 +286,20 @@ const Contact = () => {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              {/* Google Maps Embed */}
+              <div className="rounded-lg overflow-hidden border border-border">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.8761!2d80.9465!3d26.8508!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd991f32b16b%3A0x93ccba8909978be7!2sOm%20Fashion!5e0!3m2!1sen!2sin!4v1702300000000!5m2!1sen!2sin"
+                  width="100%"
+                  height="250"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Om Fashion Location"
+                ></iframe>
               </div>
             </div>
           </div>
