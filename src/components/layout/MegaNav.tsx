@@ -139,7 +139,7 @@ export const MegaNav = () => {
                         <img
                           src={collection.image}
                           alt={collection.title}
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
                         <div className="absolute bottom-0 left-0 right-0 p-3">
@@ -255,7 +255,7 @@ export const MegaNav = () => {
                 <img
                   src={weddingFeaturedImage.url || maroonSilkSuit}
                   alt="Wedding Collection"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
@@ -318,7 +318,7 @@ export const MegaNav = () => {
                 <img
                   src={festiveFeaturedImage.url || greenBandhani}
                   alt="Festive Collection"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
