@@ -38,7 +38,14 @@ export const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[300px]">
-              <nav className="flex flex-col gap-4 mt-8">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className="mb-6 block">
+                <img 
+                  src={omLogo} 
+                  alt="Om Fashion" 
+                  className="h-14 w-auto object-contain"
+                />
+              </Link>
+              <nav className="flex flex-col gap-4">
                 {mobileNavLinks.map((link) => (
                   <Link
                     key={link.name}
