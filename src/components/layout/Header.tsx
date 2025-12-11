@@ -10,6 +10,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import omLogo from "@/assets/logo/om-logo.jpg";
 
 const mobileNavLinks = [
   { name: "Fresh Arrivals", href: "/" },
@@ -53,11 +54,12 @@ export const Header = () => {
           </Sheet>
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <span className="text-primary text-3xl md:text-4xl font-bold">ॐ</span>
-            <h1 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-foreground">
-              Om Fashion
-            </h1>
+          <Link to="/" className="flex items-center">
+            <img 
+              src={omLogo} 
+              alt="Om Fashion" 
+              className="h-12 md:h-14 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop Mega Navigation */}
