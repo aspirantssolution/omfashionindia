@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Facebook, Instagram, MapPin, Phone } from "lucide-react";
 import omLogo from "@/assets/logo/om-logo.jpg";
 
 const footerLinks = {
@@ -26,17 +26,25 @@ const footerLinks = {
 };
 
 const socialLinks = [
-  { icon: Facebook, href: "#", label: "Facebook" },
-  { icon: Instagram, href: "#", label: "Instagram" },
-  { icon: Twitter, href: "#", label: "Twitter" },
-  { icon: Youtube, href: "#", label: "Youtube" },
+  { icon: Facebook, href: "https://www.facebook.com/share/17ka4pUEQS/", label: "Facebook" },
+  { icon: Instagram, href: "https://www.instagram.com/omfashionlucknow", label: "Instagram" },
 ];
+
+const contactInfo = {
+  phones: [
+    { label: "Phone", number: "+91 522 363 0744" },
+    { label: "Mobile", number: "0522 471 2256" },
+    { label: "Home", number: "+91 94543 68875" },
+  ],
+  mapLink: "https://maps.app.goo.gl/f4fS26EjrVksYJ149",
+  googleLink: "https://share.google/r2ckSXmrYqyk0oBjE",
+};
 
 export const Footer = () => {
   return (
     <footer className="bg-secondary border-t border-border">
       <div className="container-wide py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 md:gap-12">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
@@ -55,6 +63,8 @@ export const Footer = () => {
                 <a
                   key={social.label}
                   href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
                            text-muted-foreground hover:bg-primary hover:text-primary-foreground 
                            transition-all duration-300"
@@ -63,6 +73,17 @@ export const Footer = () => {
                   <social.icon className="h-4 w-4" />
                 </a>
               ))}
+              <a
+                href={contactInfo.mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
+                         text-muted-foreground hover:bg-primary hover:text-primary-foreground 
+                         transition-all duration-300"
+                aria-label="Google Maps Location"
+              >
+                <MapPin className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
@@ -114,6 +135,38 @@ export const Footer = () => {
                   </Link>
                 </li>
               ))}
+            </ul>
+          </div>
+
+          {/* Contact Info */}
+          <div>
+            <h3 className="font-display text-lg font-semibold mb-4">Contact</h3>
+            <ul className="space-y-3">
+              {contactInfo.phones.map((phone) => (
+                <li key={phone.label} className="flex items-start gap-2">
+                  <Phone className="h-4 w-4 mt-0.5 text-primary flex-shrink-0" />
+                  <div>
+                    <span className="text-xs text-muted-foreground block">{phone.label}</span>
+                    <a 
+                      href={`tel:${phone.number.replace(/\s/g, '')}`}
+                      className="text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      {phone.number}
+                    </a>
+                  </div>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={contactInfo.mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <MapPin className="h-4 w-4 text-primary" />
+                  <span>Visit Our Store</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
