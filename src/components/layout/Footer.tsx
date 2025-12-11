@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import omLogo from "@/assets/logo/om-logo.jpg";
 
 const footerLinks = {
   shop: [
@@ -39,12 +40,11 @@ export const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
-              <div className="flex items-center gap-2">
-                <span className="text-primary text-4xl font-bold">ॐ</span>
-                <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground">
-                  Om Fashion
-                </h2>
-              </div>
+              <img 
+                src={omLogo} 
+                alt="Om Fashion" 
+                className="h-16 w-auto object-contain"
+              />
             </Link>
             <p className="text-muted-foreground max-w-sm mb-6">
               Traditional elegance meets modern style. Discover premium ethnic wear 
