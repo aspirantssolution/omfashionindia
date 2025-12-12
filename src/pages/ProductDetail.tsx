@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ChevronLeft, Minus, Plus, ShoppingBag, Heart, Loader2, Truck, RefreshCw, Shield } from "lucide-react";
+import { ChevronLeft, Minus, Plus, ShoppingBag, Heart, Loader2, Truck, RefreshCw, Shield, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { fetchProductByHandle, formatPrice, ShopifyProduct, CartItem } from "@/lib/shopify";
+import { fetchProductByHandle, formatPrice, ShopifyProduct, CartItem, createStorefrontCheckout } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import {
@@ -30,6 +30,7 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [imageZoom, setImageZoom] = useState(false);
   const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
+  const [buyNowLoading, setBuyNowLoading] = useState(false);
   const addItem = useCartStore((state) => state.addItem);
   const { addProduct } = useRecentlyViewed();
 
@@ -73,6 +74,36 @@ const ProductDetail = () => {
       description: `${product.title} x ${quantity}`,
       position: "top-center",
     });
+  };
+
+  const handleBuyNow = async () => {
+    if (!product) return;
+
+    const variant = product.variants?.edges?.[selectedVariant]?.node;
+    if (!variant) return;
+
+    setBuyNowLoading(true);
+    try {
+      const cartItem: CartItem = {
+        product: { node: product },
+        variantId: variant.id,
+        variantTitle: variant.title,
+        price: variant.price,
+        quantity,
+        selectedOptions: variant.selectedOptions || [],
+      };
+
+      const checkoutUrl = await createStorefrontCheckout([cartItem]);
+      window.open(checkoutUrl, '_blank');
+    } catch (error) {
+      console.error('Buy now failed:', error);
+      toast.error("Checkout failed", {
+        description: "Please try again or add to cart first.",
+        position: "top-center",
+      });
+    } finally {
+      setBuyNowLoading(false);
+    }
   };
 
   const handleImageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -258,23 +289,44 @@ const ProductDetail = () => {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-3 pt-4">
+            <div className="flex flex-col gap-3 pt-4">
+              <div className="flex gap-3">
+                <Button
+                  onClick={handleAddToCart}
+                  className="flex-1 btn-gold"
+                  size="lg"
+                  disabled={!currentVariant?.availableForSale}
+                >
+                  <ShoppingBag className="h-5 w-5 mr-2" />
+                  {currentVariant?.availableForSale ? "Add to Bag" : "Out of Stock"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="px-4"
+                  onClick={() => toast.info("Wishlist coming soon!")}
+                >
+                  <Heart className="h-5 w-5" />
+                </Button>
+              </div>
               <Button
-                onClick={handleAddToCart}
-                className="flex-1 btn-gold"
+                onClick={handleBuyNow}
+                variant="secondary"
                 size="lg"
-                disabled={!currentVariant?.availableForSale}
+                disabled={!currentVariant?.availableForSale || buyNowLoading}
+                className="w-full"
               >
-                <ShoppingBag className="h-5 w-5 mr-2" />
-                {currentVariant?.availableForSale ? "Add to Bag" : "Out of Stock"}
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="px-4"
-                onClick={() => toast.info("Wishlist coming soon!")}
-              >
-                <Heart className="h-5 w-5" />
+                {buyNowLoading ? (
+                  <>
+                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-5 w-5 mr-2" />
+                    Buy Now
+                  </>
+                )}
               </Button>
             </div>
 
