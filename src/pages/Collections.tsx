@@ -65,6 +65,24 @@ const discountOptions = [
   { label: "30% and above", value: 30 },
   { label: "40% and above", value: 40 },
   { label: "50% and above", value: 50 },
+  { label: "60% and above", value: 60 },
+];
+
+const occasionOptions = [
+  "Casual",
+  "Festive",
+  "Wedding",
+  "Party",
+  "Work",
+  "Daily Wear",
+];
+
+const sleeveOptions = [
+  "Sleeveless",
+  "Short Sleeve",
+  "3/4 Sleeve",
+  "Full Sleeve",
+  "Elbow Sleeve",
 ];
 
 const Collections = () => {
@@ -75,6 +93,8 @@ const Collections = () => {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [selectedOccasions, setSelectedOccasions] = useState<string[]>([]);
+  const [selectedSleeves, setSelectedSleeves] = useState<string[]>([]);
   const [selectedDiscount, setSelectedDiscount] = useState<number | null>(null);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 15000]);
   const [maxPrice, setMaxPrice] = useState(15000);
@@ -82,9 +102,11 @@ const Collections = () => {
   
   // Collapsible states
   const [typesOpen, setTypesOpen] = useState(true);
-  const [colorsOpen, setColorsOpen] = useState(true);
+  const [colorsOpen, setColorsOpen] = useState(false);
   const [sizesOpen, setSizesOpen] = useState(true);
-  const [discountOpen, setDiscountOpen] = useState(false);
+  const [occasionsOpen, setOccasionsOpen] = useState(false);
+  const [sleevesOpen, setSleevesOpen] = useState(false);
+  const [discountOpen, setDiscountOpen] = useState(true);
   const [priceOpen, setPriceOpen] = useState(true);
 
   useEffect(() => {
@@ -196,6 +218,32 @@ const Collections = () => {
       });
     }
 
+    // Filter by occasion (based on tags or title/description)
+    if (selectedOccasions.length > 0) {
+      result = result.filter((p) => {
+        const title = p.node.title.toLowerCase();
+        const description = p.node.description?.toLowerCase() || "";
+        const tags = p.node.tags?.map(t => t.toLowerCase()) || [];
+        return selectedOccasions.some(occasion => 
+          title.includes(occasion.toLowerCase()) || 
+          description.includes(occasion.toLowerCase()) ||
+          tags.some(tag => tag.includes(occasion.toLowerCase()))
+        );
+      });
+    }
+
+    // Filter by sleeve (based on title/description)
+    if (selectedSleeves.length > 0) {
+      result = result.filter((p) => {
+        const title = p.node.title.toLowerCase();
+        const description = p.node.description?.toLowerCase() || "";
+        return selectedSleeves.some(sleeve => 
+          title.includes(sleeve.toLowerCase()) || 
+          description.includes(sleeve.toLowerCase())
+        );
+      });
+    }
+
     // Filter by discount
     if (selectedDiscount !== null) {
       result = result.filter((p) => getProductDiscount(p) >= selectedDiscount);
@@ -238,7 +286,7 @@ const Collections = () => {
     }
 
     setFilteredProducts(result);
-  }, [products, sortBy, selectedTypes, selectedColors, selectedSizes, selectedDiscount, priceRange]);
+  }, [products, sortBy, selectedTypes, selectedColors, selectedSizes, selectedOccasions, selectedSleeves, selectedDiscount, priceRange]);
 
   const toggleType = (type: string) => {
     setSelectedTypes((prev) =>
@@ -258,16 +306,31 @@ const Collections = () => {
     );
   };
 
+  const toggleOccasion = (occasion: string) => {
+    setSelectedOccasions((prev) =>
+      prev.includes(occasion) ? prev.filter((o) => o !== occasion) : [...prev, occasion]
+    );
+  };
+
+  const toggleSleeve = (sleeve: string) => {
+    setSelectedSleeves((prev) =>
+      prev.includes(sleeve) ? prev.filter((s) => s !== sleeve) : [...prev, sleeve]
+    );
+  };
+
   const clearFilters = () => {
     setSelectedTypes([]);
     setSelectedColors([]);
     setSelectedSizes([]);
+    setSelectedOccasions([]);
+    setSelectedSleeves([]);
     setSelectedDiscount(null);
     setPriceRange([0, maxPrice]);
     setSortBy("featured");
   };
 
   const activeFilterCount = selectedTypes.length + selectedColors.length + selectedSizes.length + 
+    selectedOccasions.length + selectedSleeves.length +
     (selectedDiscount !== null ? 1 : 0) +
     (priceRange[0] > 0 || priceRange[1] < maxPrice ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0;
@@ -327,6 +390,10 @@ const Collections = () => {
                       toggleColor={toggleColor}
                       selectedSizes={selectedSizes}
                       toggleSize={toggleSize}
+                      selectedOccasions={selectedOccasions}
+                      toggleOccasion={toggleOccasion}
+                      selectedSleeves={selectedSleeves}
+                      toggleSleeve={toggleSleeve}
                       selectedDiscount={selectedDiscount}
                       setSelectedDiscount={setSelectedDiscount}
                       priceRange={priceRange}
@@ -339,6 +406,10 @@ const Collections = () => {
                       setColorsOpen={setColorsOpen}
                       sizesOpen={sizesOpen}
                       setSizesOpen={setSizesOpen}
+                      occasionsOpen={occasionsOpen}
+                      setOccasionsOpen={setOccasionsOpen}
+                      sleevesOpen={sleevesOpen}
+                      setSleevesOpen={setSleevesOpen}
                       discountOpen={discountOpen}
                       setDiscountOpen={setDiscountOpen}
                       priceOpen={priceOpen}
@@ -444,6 +515,30 @@ const Collections = () => {
                   <X className="h-3 w-3 ml-1" />
                 </Button>
               ))}
+              {selectedOccasions.map((occasion) => (
+                <Button
+                  key={occasion}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => toggleOccasion(occasion)}
+                  className="h-7 text-xs"
+                >
+                  {occasion}
+                  <X className="h-3 w-3 ml-1" />
+                </Button>
+              ))}
+              {selectedSleeves.map((sleeve) => (
+                <Button
+                  key={sleeve}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => toggleSleeve(sleeve)}
+                  className="h-7 text-xs"
+                >
+                  {sleeve}
+                  <X className="h-3 w-3 ml-1" />
+                </Button>
+              ))}
               {selectedDiscount !== null && (
                 <Button
                   variant="secondary"
@@ -480,6 +575,10 @@ const Collections = () => {
                   toggleColor={toggleColor}
                   selectedSizes={selectedSizes}
                   toggleSize={toggleSize}
+                  selectedOccasions={selectedOccasions}
+                  toggleOccasion={toggleOccasion}
+                  selectedSleeves={selectedSleeves}
+                  toggleSleeve={toggleSleeve}
                   selectedDiscount={selectedDiscount}
                   setSelectedDiscount={setSelectedDiscount}
                   priceRange={priceRange}
@@ -492,6 +591,10 @@ const Collections = () => {
                   setColorsOpen={setColorsOpen}
                   sizesOpen={sizesOpen}
                   setSizesOpen={setSizesOpen}
+                  occasionsOpen={occasionsOpen}
+                  setOccasionsOpen={setOccasionsOpen}
+                  sleevesOpen={sleevesOpen}
+                  setSleevesOpen={setSleevesOpen}
                   discountOpen={discountOpen}
                   setDiscountOpen={setDiscountOpen}
                   priceOpen={priceOpen}
@@ -542,6 +645,10 @@ interface FilterContentProps {
   toggleColor: (color: string) => void;
   selectedSizes: string[];
   toggleSize: (size: string) => void;
+  selectedOccasions: string[];
+  toggleOccasion: (occasion: string) => void;
+  selectedSleeves: string[];
+  toggleSleeve: (sleeve: string) => void;
   selectedDiscount: number | null;
   setSelectedDiscount: (value: number | null) => void;
   priceRange: [number, number];
@@ -554,6 +661,10 @@ interface FilterContentProps {
   setColorsOpen: (value: boolean) => void;
   sizesOpen: boolean;
   setSizesOpen: (value: boolean) => void;
+  occasionsOpen: boolean;
+  setOccasionsOpen: (value: boolean) => void;
+  sleevesOpen: boolean;
+  setSleevesOpen: (value: boolean) => void;
   discountOpen: boolean;
   setDiscountOpen: (value: boolean) => void;
   priceOpen: boolean;
@@ -572,6 +683,10 @@ const FilterContent = ({
   toggleColor,
   selectedSizes,
   toggleSize,
+  selectedOccasions,
+  toggleOccasion,
+  selectedSleeves,
+  toggleSleeve,
   selectedDiscount,
   setSelectedDiscount,
   priceRange,
@@ -584,6 +699,10 @@ const FilterContent = ({
   setColorsOpen,
   sizesOpen,
   setSizesOpen,
+  occasionsOpen,
+  setOccasionsOpen,
+  sleevesOpen,
+  setSleevesOpen,
   discountOpen,
   setDiscountOpen,
   priceOpen,
@@ -667,6 +786,54 @@ const FilterContent = ({
                 onCheckedChange={() => setSelectedDiscount(selectedDiscount === option.value ? null : option.value)}
               />
               <span className="text-sm group-hover:text-primary transition-colors">{option.label}</span>
+            </label>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+
+    {/* Occasion Filter */}
+    <Collapsible open={occasionsOpen} onOpenChange={setOccasionsOpen}>
+      <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Occasion</h3>
+        <ChevronDown className={cn(
+          "h-4 w-4 text-muted-foreground transition-transform",
+          occasionsOpen && "rotate-180"
+        )} />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-4 pb-2">
+        <div className="space-y-3">
+          {occasionOptions.map((occasion) => (
+            <label key={occasion} className="flex items-center gap-3 cursor-pointer group">
+              <Checkbox
+                checked={selectedOccasions.includes(occasion)}
+                onCheckedChange={() => toggleOccasion(occasion)}
+              />
+              <span className="text-sm group-hover:text-primary transition-colors">{occasion}</span>
+            </label>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+
+    {/* Sleeve Filter */}
+    <Collapsible open={sleevesOpen} onOpenChange={setSleevesOpen}>
+      <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Sleeve</h3>
+        <ChevronDown className={cn(
+          "h-4 w-4 text-muted-foreground transition-transform",
+          sleevesOpen && "rotate-180"
+        )} />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-4 pb-2">
+        <div className="space-y-3">
+          {sleeveOptions.map((sleeve) => (
+            <label key={sleeve} className="flex items-center gap-3 cursor-pointer group">
+              <Checkbox
+                checked={selectedSleeves.includes(sleeve)}
+                onCheckedChange={() => toggleSleeve(sleeve)}
+              />
+              <span className="text-sm group-hover:text-primary transition-colors">{sleeve}</span>
             </label>
           ))}
         </div>
