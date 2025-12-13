@@ -9,6 +9,12 @@ import Collections from "./pages/Collections";
 import Sale from "./pages/Sale";
 import Wedding from "./pages/Wedding";
 import Festive from "./pages/Festive";
+import Topwear from "./pages/Topwear";
+import Bottomwear from "./pages/Bottomwear";
+import Drapewear from "./pages/Drapewear";
+import Footwear from "./pages/Footwear";
+import Elleven from "./pages/Elleven";
+import Orders from "./pages/Orders";
 import Contact from "./pages/Contact";
 import Lookbook from "./pages/Lookbook";
 import About from "./pages/About";
@@ -33,6 +39,12 @@ const App = () => (
           <Route path="/sale" element={<Sale />} />
           <Route path="/wedding" element={<Wedding />} />
           <Route path="/festive" element={<Festive />} />
+          <Route path="/topwear" element={<Topwear />} />
+          <Route path="/bottomwear" element={<Bottomwear />} />
+          <Route path="/drapewear" element={<Drapewear />} />
+          <Route path="/footwear" element={<Footwear />} />
+          <Route path="/elleven" element={<Elleven />} />
+          <Route path="/orders" element={<Orders />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/lookbook" element={<Lookbook />} />
           <Route path="/about" element={<About />} />
