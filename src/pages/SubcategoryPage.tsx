@@ -97,9 +97,16 @@ const SubcategoryPage = () => {
     const sizeCounts: Record<string, number> = {};
 
     products.forEach(product => {
+      // Count by actual Shopify productType
+      const shopifyType = product.node.productType || "";
+      if (shopifyType) {
+        typeCounts[shopifyType] = (typeCounts[shopifyType] || 0) + 1;
+      }
+      
+      // Also match types in title as fallback
       const title = product.node.title.toLowerCase();
       productTypes.forEach(type => {
-        if (title.includes(type.toLowerCase())) {
+        if (title.includes(type.toLowerCase()) && !typeCounts[type]) {
           typeCounts[type] = (typeCounts[type] || 0) + 1;
         }
       });

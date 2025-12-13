@@ -12,6 +12,8 @@ export interface ShopifyProduct {
     description: string;
     handle: string;
     tags: string[];
+    productType: string;
+    vendor: string;
     priceRange: {
       minVariantPrice: {
         amount: string;
@@ -70,6 +72,8 @@ const STOREFRONT_QUERY = `
           description
           handle
           tags
+          productType
+          vendor
           priceRange {
             minVariantPrice {
               amount
@@ -129,6 +133,8 @@ const PRODUCT_BY_HANDLE_QUERY = `
       description
       handle
       tags
+      productType
+      vendor
       priceRange {
         minVariantPrice {
           amount
