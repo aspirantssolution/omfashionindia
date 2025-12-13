@@ -7,10 +7,12 @@ export const AnnouncementBar = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="announcement-bar relative">
+    <div className="bg-amber-500 text-white py-2.5 text-center relative">
       <div className="container-wide flex items-center justify-center pr-10 md:pr-0">
-        <span className="text-xs md:text-sm truncate md:whitespace-normal text-center">
-          🎉 <span className="hidden sm:inline">Up to </span>50% Off<span className="hidden sm:inline"> on Festive Collection</span> | Free Shipping | COD
+        <span className="text-xs md:text-sm font-medium tracking-wide">
+          <span className="hidden sm:inline">Free Shipping | Easy Returns | </span>
+          <span className="sm:hidden">Free Shipping | </span>
+          COD available on all orders
         </span>
         <button
           onClick={() => setIsVisible(false)}

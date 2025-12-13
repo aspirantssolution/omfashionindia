@@ -7,6 +7,7 @@ import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import { ProductQuickView } from "./ProductQuickView";
+import { InlineSizeSelector } from "./InlineSizeSelector";
 import fallbackProductImage from "@/assets/hero/pink-anarkali.png";
 
 interface ProductCardProps {
@@ -31,7 +32,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   // Calculate discount percentage
   const discountPercentage = isOnSale && compareAtPrice && price
     ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
-    : node.tags?.includes('sale') ? 20 : 0; // Default 20% for tagged sale items
+    : node.tags?.includes('sale') ? 20 : 0;
+
+  // Check for special badges
+  const isOnlineExclusive = node.tags?.includes('online-exclusive') || node.tags?.includes('exclusive');
+  const isNewArrival = node.tags?.includes('new') || node.tags?.includes('new-arrival');
 
   // Check if product has multiple variants (sizes)
   const hasMultipleVariants = (node.variants?.edges?.length || 0) > 1;
@@ -70,10 +75,24 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       <Link to={`/product/${node.handle}`} className="group card-product block">
         {/* Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30">
-          {/* Sale Badge */}
-          {isOnSale && (
-            <Badge className="absolute top-3 left-3 z-10 bg-destructive text-destructive-foreground font-semibold px-2 py-1">
-              SALE {discountPercentage > 0 && `${discountPercentage}% OFF`}
+          {/* Badges */}
+          <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
+            {isOnlineExclusive && (
+              <Badge className="bg-foreground text-background font-medium text-[10px] px-2 py-0.5 rounded-none">
+                ONLINE EXCLUSIVE
+              </Badge>
+            )}
+            {isNewArrival && (
+              <Badge className="bg-accent text-accent-foreground font-medium text-[10px] px-2 py-0.5 rounded-none">
+                NEW ARRIVAL
+              </Badge>
+            )}
+          </div>
+
+          {/* Sale Badge - Top Right */}
+          {isOnSale && discountPercentage > 0 && (
+            <Badge className="absolute top-2 right-2 z-10 bg-destructive text-destructive-foreground font-bold text-xs px-2 py-1 rounded-none">
+              -{discountPercentage}%
             </Badge>
           )}
 
@@ -90,17 +109,17 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             />
           )}
 
-          {/* Quick Actions */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 
+          {/* Quick Actions on Hover */}
+          <div className="absolute bottom-0 left-0 right-0 p-3
                           translate-y-full group-hover:translate-y-0 
-                          transition-transform duration-300 ease-out space-y-2">
+                          transition-transform duration-300 ease-out space-y-2 bg-gradient-to-t from-background/90 to-transparent pt-8">
             <Button
               onClick={handleAddToCart}
-              className="w-full btn-gold"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold uppercase tracking-wide text-xs h-10"
               size="sm"
             >
               <ShoppingBag className="h-4 w-4 mr-2" />
-              Add to Bag
+              Add to Cart
             </Button>
             <Button
               onClick={(e) => {
@@ -108,8 +127,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 e.stopPropagation();
                 setQuickViewOpen(true);
               }}
-              variant="secondary"
-              className="w-full"
+              variant="outline"
+              className="w-full bg-background/80 hover:bg-background text-foreground border-border text-xs h-9"
               size="sm"
             >
               <Eye className="h-4 w-4 mr-2" />
@@ -119,9 +138,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
           {/* Wishlist */}
           <button
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm
-                       flex items-center justify-center text-foreground/60 hover:text-primary
+            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm
+                       flex items-center justify-center text-foreground/60 hover:text-destructive
                        opacity-0 group-hover:opacity-100 transition-all duration-300"
+            style={{ right: isOnSale && discountPercentage > 0 ? '60px' : '8px' }}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -133,31 +153,36 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
 
         {/* Product Info */}
-        <div className="p-4">
-          <h3 className="font-medium text-foreground line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+        <div className="p-3 space-y-2">
+          <h3 className="font-medium text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight">
             {node.title}
           </h3>
+          
+          {/* Price Display - Aurelia Style */}
           {price && (
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="font-display text-lg font-semibold text-primary">
-                {formatPrice(price.amount, price.currencyCode)}
-              </p>
               {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
-                <p className="text-sm text-muted-foreground line-through">
+                <span className="text-sm text-muted-foreground line-through">
                   {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
-                </p>
+                </span>
               )}
+              <span className="font-semibold text-base text-foreground">
+                {formatPrice(price.amount, price.currencyCode)}
+              </span>
               {isOnSale && discountPercentage > 0 && (
-                <span className="text-xs font-medium text-destructive">
+                <span className="text-xs font-semibold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">
                   {discountPercentage}% off
                 </span>
               )}
             </div>
           )}
+
+          {/* Inline Size Selector - Aurelia Style */}
+          <InlineSizeSelector product={product} className="pt-1" />
         </div>
       </Link>
 
-      {/* QuickView Dialog - rendered outside the Link */}
+      {/* QuickView Dialog */}
       <ProductQuickView
         product={product}
         open={quickViewOpen}

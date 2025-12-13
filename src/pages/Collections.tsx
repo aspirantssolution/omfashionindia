@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -19,6 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SheetFooter,
 } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
@@ -56,6 +57,16 @@ const colorOptions = [
   { name: "Beige", value: "beige", hex: "#D4C4A8" },
 ];
 
+const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
+
+const discountOptions = [
+  { label: "10% and above", value: 10 },
+  { label: "20% and above", value: 20 },
+  { label: "30% and above", value: 30 },
+  { label: "40% and above", value: 40 },
+  { label: "50% and above", value: 50 },
+];
+
 const Collections = () => {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<ShopifyProduct[]>([]);
@@ -63,12 +74,17 @@ const Collections = () => {
   const [sortBy, setSortBy] = useState("featured");
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [selectedDiscount, setSelectedDiscount] = useState<number | null>(null);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 15000]);
   const [maxPrice, setMaxPrice] = useState(15000);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   
   // Collapsible states
   const [typesOpen, setTypesOpen] = useState(true);
   const [colorsOpen, setColorsOpen] = useState(true);
+  const [sizesOpen, setSizesOpen] = useState(true);
+  const [discountOpen, setDiscountOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(true);
 
   useEffect(() => {
@@ -96,6 +112,53 @@ const Collections = () => {
     loadProducts();
   }, []);
 
+  // Calculate product counts for filters
+  const productCounts = useMemo(() => {
+    const typeCounts: Record<string, number> = {};
+    const colorCounts: Record<string, number> = {};
+    const sizeCounts: Record<string, number> = {};
+
+    products.forEach((p) => {
+      // Count by type
+      productTypes.forEach((type) => {
+        const productType = p.node.variants?.edges?.[0]?.node?.title?.toLowerCase() || "";
+        const productTitle = p.node.title.toLowerCase();
+        if (productType.includes(type.toLowerCase()) || productTitle.includes(type.toLowerCase())) {
+          typeCounts[type] = (typeCounts[type] || 0) + 1;
+        }
+      });
+
+      // Count by color
+      colorOptions.forEach((color) => {
+        const title = p.node.title.toLowerCase();
+        const description = p.node.description?.toLowerCase() || "";
+        if (title.includes(color.value.toLowerCase()) || description.includes(color.value.toLowerCase())) {
+          colorCounts[color.value] = (colorCounts[color.value] || 0) + 1;
+        }
+      });
+
+      // Count by size
+      p.node.variants?.edges?.forEach((v) => {
+        const sizeOption = v.node.selectedOptions?.find(opt => opt.name.toLowerCase() === 'size');
+        if (sizeOption) {
+          sizeCounts[sizeOption.value] = (sizeCounts[sizeOption.value] || 0) + 1;
+        }
+      });
+    });
+
+    return { typeCounts, colorCounts, sizeCounts };
+  }, [products]);
+
+  // Calculate discount for a product
+  const getProductDiscount = (product: ShopifyProduct): number => {
+    const price = parseFloat(product.node.priceRange?.minVariantPrice?.amount || '0');
+    const compareAtPrice = parseFloat(product.node.compareAtPriceRange?.minVariantPrice?.amount || '0');
+    if (compareAtPrice > price) {
+      return Math.round(((compareAtPrice - price) / compareAtPrice) * 100);
+    }
+    return 0;
+  };
+
   useEffect(() => {
     let result = [...products];
 
@@ -121,6 +184,21 @@ const Collections = () => {
           description.includes(color.toLowerCase())
         );
       });
+    }
+
+    // Filter by size
+    if (selectedSizes.length > 0) {
+      result = result.filter((p) => {
+        return p.node.variants?.edges?.some((v) => {
+          const sizeOption = v.node.selectedOptions?.find(opt => opt.name.toLowerCase() === 'size');
+          return sizeOption && selectedSizes.includes(sizeOption.value);
+        });
+      });
+    }
+
+    // Filter by discount
+    if (selectedDiscount !== null) {
+      result = result.filter((p) => getProductDiscount(p) >= selectedDiscount);
     }
 
     // Filter by price range
@@ -151,13 +229,16 @@ const Collections = () => {
       case "name-za":
         result.sort((a, b) => b.node.title.localeCompare(a.node.title));
         break;
+      case "discount":
+        result.sort((a, b) => getProductDiscount(b) - getProductDiscount(a));
+        break;
       case "newest":
         // Keep original order (assuming newest first from API)
         break;
     }
 
     setFilteredProducts(result);
-  }, [products, sortBy, selectedTypes, selectedColors, priceRange]);
+  }, [products, sortBy, selectedTypes, selectedColors, selectedSizes, selectedDiscount, priceRange]);
 
   const toggleType = (type: string) => {
     setSelectedTypes((prev) =>
@@ -171,14 +252,23 @@ const Collections = () => {
     );
   };
 
+  const toggleSize = (size: string) => {
+    setSelectedSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  };
+
   const clearFilters = () => {
     setSelectedTypes([]);
     setSelectedColors([]);
+    setSelectedSizes([]);
+    setSelectedDiscount(null);
     setPriceRange([0, maxPrice]);
     setSortBy("featured");
   };
 
-  const activeFilterCount = selectedTypes.length + selectedColors.length + 
+  const activeFilterCount = selectedTypes.length + selectedColors.length + selectedSizes.length + 
+    (selectedDiscount !== null ? 1 : 0) +
     (priceRange[0] > 0 || priceRange[1] < maxPrice ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0;
 
@@ -211,7 +301,7 @@ const Collections = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
             <div className="flex items-center gap-4">
               {/* Mobile Filter Button */}
-              <Sheet>
+              <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
                 <SheetTrigger asChild>
                   <Button variant="outline" className="lg:hidden">
                     <SlidersHorizontal className="h-4 w-4 mr-2" />
@@ -223,23 +313,22 @@ const Collections = () => {
                     )}
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[320px] overflow-y-auto">
-                  <SheetHeader>
-                    <SheetTitle className="flex items-center justify-between">
+                <SheetContent side="left" className="w-[320px] flex flex-col p-0">
+                  <SheetHeader className="p-4 border-b border-border">
+                    <SheetTitle className="text-left font-display text-lg">
                       Filters
-                      {hasActiveFilters && (
-                        <Button variant="ghost" size="sm" onClick={clearFilters} className="text-xs">
-                          Clear all
-                        </Button>
-                      )}
                     </SheetTitle>
                   </SheetHeader>
-                  <div className="mt-6 space-y-6">
+                  <div className="flex-1 overflow-y-auto p-4 space-y-1">
                     <FilterContent
                       selectedTypes={selectedTypes}
                       toggleType={toggleType}
                       selectedColors={selectedColors}
                       toggleColor={toggleColor}
+                      selectedSizes={selectedSizes}
+                      toggleSize={toggleSize}
+                      selectedDiscount={selectedDiscount}
+                      setSelectedDiscount={setSelectedDiscount}
                       priceRange={priceRange}
                       setPriceRange={setPriceRange}
                       maxPrice={maxPrice}
@@ -248,10 +337,31 @@ const Collections = () => {
                       setTypesOpen={setTypesOpen}
                       colorsOpen={colorsOpen}
                       setColorsOpen={setColorsOpen}
+                      sizesOpen={sizesOpen}
+                      setSizesOpen={setSizesOpen}
+                      discountOpen={discountOpen}
+                      setDiscountOpen={setDiscountOpen}
                       priceOpen={priceOpen}
                       setPriceOpen={setPriceOpen}
+                      productCounts={productCounts}
                     />
                   </div>
+                  {/* Sticky Footer for Mobile */}
+                  <SheetFooter className="p-4 border-t border-border bg-background flex-row gap-3">
+                    <Button
+                      variant="outline"
+                      className="flex-1 uppercase font-semibold tracking-wide"
+                      onClick={clearFilters}
+                    >
+                      Clear
+                    </Button>
+                    <Button
+                      className="flex-1 btn-gold uppercase font-semibold tracking-wide"
+                      onClick={() => setMobileFilterOpen(false)}
+                    >
+                      Apply ({filteredProducts.length})
+                    </Button>
+                  </SheetFooter>
                 </SheetContent>
               </Sheet>
 
@@ -279,6 +389,7 @@ const Collections = () => {
               <SelectContent>
                 <SelectItem value="featured">Featured</SelectItem>
                 <SelectItem value="newest">Newest</SelectItem>
+                <SelectItem value="discount">Discount</SelectItem>
                 <SelectItem value="price-low">Price: Low to High</SelectItem>
                 <SelectItem value="price-high">Price: High to Low</SelectItem>
                 <SelectItem value="name-az">Name: A to Z</SelectItem>
@@ -321,6 +432,29 @@ const Collections = () => {
                   </Button>
                 );
               })}
+              {selectedSizes.map((size) => (
+                <Button
+                  key={size}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => toggleSize(size)}
+                  className="h-7 text-xs"
+                >
+                  Size: {size}
+                  <X className="h-3 w-3 ml-1" />
+                </Button>
+              ))}
+              {selectedDiscount !== null && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setSelectedDiscount(null)}
+                  className="h-7 text-xs"
+                >
+                  {selectedDiscount}%+ off
+                  <X className="h-3 w-3 ml-1" />
+                </Button>
+              )}
               {(priceRange[0] > 0 || priceRange[1] < maxPrice) && (
                 <Button
                   variant="secondary"
@@ -344,6 +478,10 @@ const Collections = () => {
                   toggleType={toggleType}
                   selectedColors={selectedColors}
                   toggleColor={toggleColor}
+                  selectedSizes={selectedSizes}
+                  toggleSize={toggleSize}
+                  selectedDiscount={selectedDiscount}
+                  setSelectedDiscount={setSelectedDiscount}
                   priceRange={priceRange}
                   setPriceRange={setPriceRange}
                   maxPrice={maxPrice}
@@ -352,8 +490,13 @@ const Collections = () => {
                   setTypesOpen={setTypesOpen}
                   colorsOpen={colorsOpen}
                   setColorsOpen={setColorsOpen}
+                  sizesOpen={sizesOpen}
+                  setSizesOpen={setSizesOpen}
+                  discountOpen={discountOpen}
+                  setDiscountOpen={setDiscountOpen}
                   priceOpen={priceOpen}
                   setPriceOpen={setPriceOpen}
+                  productCounts={productCounts}
                 />
               </div>
             </aside>
@@ -397,6 +540,10 @@ interface FilterContentProps {
   toggleType: (type: string) => void;
   selectedColors: string[];
   toggleColor: (color: string) => void;
+  selectedSizes: string[];
+  toggleSize: (size: string) => void;
+  selectedDiscount: number | null;
+  setSelectedDiscount: (value: number | null) => void;
   priceRange: [number, number];
   setPriceRange: (value: [number, number]) => void;
   maxPrice: number;
@@ -405,8 +552,17 @@ interface FilterContentProps {
   setTypesOpen: (value: boolean) => void;
   colorsOpen: boolean;
   setColorsOpen: (value: boolean) => void;
+  sizesOpen: boolean;
+  setSizesOpen: (value: boolean) => void;
+  discountOpen: boolean;
+  setDiscountOpen: (value: boolean) => void;
   priceOpen: boolean;
   setPriceOpen: (value: boolean) => void;
+  productCounts: {
+    typeCounts: Record<string, number>;
+    colorCounts: Record<string, number>;
+    sizeCounts: Record<string, number>;
+  };
 }
 
 const FilterContent = ({
@@ -414,6 +570,10 @@ const FilterContent = ({
   toggleType,
   selectedColors,
   toggleColor,
+  selectedSizes,
+  toggleSize,
+  selectedDiscount,
+  setSelectedDiscount,
   priceRange,
   setPriceRange,
   maxPrice,
@@ -422,14 +582,19 @@ const FilterContent = ({
   setTypesOpen,
   colorsOpen,
   setColorsOpen,
+  sizesOpen,
+  setSizesOpen,
+  discountOpen,
+  setDiscountOpen,
   priceOpen,
   setPriceOpen,
+  productCounts,
 }: FilterContentProps) => (
   <>
     {/* Product Type */}
     <Collapsible open={typesOpen} onOpenChange={setTypesOpen}>
       <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
-        <h3 className="font-display text-base font-semibold">Category</h3>
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Category</h3>
         <ChevronDown className={cn(
           "h-4 w-4 text-muted-foreground transition-transform",
           typesOpen && "rotate-180"
@@ -438,12 +603,70 @@ const FilterContent = ({
       <CollapsibleContent className="pt-4 pb-2">
         <div className="space-y-3">
           {productTypes.map((type) => (
-            <label key={type} className="flex items-center gap-3 cursor-pointer group">
+            <label key={type} className="flex items-center justify-between cursor-pointer group">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  checked={selectedTypes.includes(type)}
+                  onCheckedChange={() => toggleType(type)}
+                />
+                <span className="text-sm group-hover:text-primary transition-colors">{type}</span>
+              </div>
+              <span className="text-xs text-muted-foreground">
+                ({productCounts.typeCounts[type] || 0})
+              </span>
+            </label>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+
+    {/* Size Filter */}
+    <Collapsible open={sizesOpen} onOpenChange={setSizesOpen}>
+      <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Size</h3>
+        <ChevronDown className={cn(
+          "h-4 w-4 text-muted-foreground transition-transform",
+          sizesOpen && "rotate-180"
+        )} />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-4 pb-2">
+        <div className="flex flex-wrap gap-2">
+          {sizeOptions.map((size) => (
+            <button
+              key={size}
+              onClick={() => toggleSize(size)}
+              className={cn(
+                "min-w-[40px] h-9 px-3 text-xs font-medium border-2 transition-all",
+                selectedSizes.includes(size)
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border hover:border-foreground bg-background"
+              )}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+
+    {/* Discount Filter */}
+    <Collapsible open={discountOpen} onOpenChange={setDiscountOpen}>
+      <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Discount</h3>
+        <ChevronDown className={cn(
+          "h-4 w-4 text-muted-foreground transition-transform",
+          discountOpen && "rotate-180"
+        )} />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-4 pb-2">
+        <div className="space-y-3">
+          {discountOptions.map((option) => (
+            <label key={option.value} className="flex items-center gap-3 cursor-pointer group">
               <Checkbox
-                checked={selectedTypes.includes(type)}
-                onCheckedChange={() => toggleType(type)}
+                checked={selectedDiscount === option.value}
+                onCheckedChange={() => setSelectedDiscount(selectedDiscount === option.value ? null : option.value)}
               />
-              <span className="text-sm group-hover:text-primary transition-colors">{type}</span>
+              <span className="text-sm group-hover:text-primary transition-colors">{option.label}</span>
             </label>
           ))}
         </div>
@@ -453,7 +676,7 @@ const FilterContent = ({
     {/* Color Filter */}
     <Collapsible open={colorsOpen} onOpenChange={setColorsOpen}>
       <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
-        <h3 className="font-display text-base font-semibold">Color</h3>
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Color</h3>
         <ChevronDown className={cn(
           "h-4 w-4 text-muted-foreground transition-transform",
           colorsOpen && "rotate-180"
@@ -497,7 +720,7 @@ const FilterContent = ({
     {/* Price Range */}
     <Collapsible open={priceOpen} onOpenChange={setPriceOpen}>
       <CollapsibleTrigger className="flex items-center justify-between w-full py-3 border-b border-border">
-        <h3 className="font-display text-base font-semibold">Price</h3>
+        <h3 className="font-display text-sm font-semibold uppercase tracking-wide">Price</h3>
         <ChevronDown className={cn(
           "h-4 w-4 text-muted-foreground transition-transform",
           priceOpen && "rotate-180"
