@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart, Eye } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import { toast } from "sonner";
 import { ProductQuickView } from "./ProductQuickView";
-import { InlineSizeSelector } from "./InlineSizeSelector";
+import { cn } from "@/lib/utils";
 import fallbackProductImage from "@/assets/hero/pink-anarkali.png";
 
 interface ProductCardProps {
@@ -18,12 +17,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const { node } = product;
   const addItem = useCartStore((state) => state.addItem);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [selectedSize, setSelectedSize] = useState<number | null>(null);
 
   const primaryImage = node.images?.edges?.[0]?.node;
   const secondaryImage = node.images?.edges?.[1]?.node;
   const firstVariant = node.variants?.edges?.[0]?.node;
   const price = node.priceRange?.minVariantPrice;
   const compareAtPrice = node.compareAtPriceRange?.minVariantPrice;
+  const variants = node.variants?.edges || [];
 
   // Check if product is on sale
   const isOnSale = node.tags?.includes('sale') || 
@@ -39,15 +40,58 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const isNewArrival = node.tags?.includes('new') || node.tags?.includes('new-arrival');
 
   // Check if product has multiple variants (sizes)
-  const hasMultipleVariants = (node.variants?.edges?.length || 0) > 1;
+  const hasMultipleVariants = variants.length > 1;
+
+  // Get sizes from variants
+  const sizes = variants.map((v, index) => {
+    const sizeOption = v.node.selectedOptions?.find(
+      (opt) => opt.name.toLowerCase() === 'size'
+    );
+    return {
+      label: sizeOption?.value || v.node.title,
+      variant: v.node,
+      available: v.node.availableForSale,
+      index,
+    };
+  });
+
+  const handleSizeClick = (index: number, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSelectedSize(index);
+  };
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    // If product has multiple variants (sizes), open QuickView for selection
+    // If product has multiple variants, require size selection
     if (hasMultipleVariants) {
-      setQuickViewOpen(true);
+      if (selectedSize === null) {
+        toast.error("Please select a size first");
+        return;
+      }
+      const variant = variants[selectedSize]?.node;
+      if (!variant || !variant.availableForSale) {
+        toast.error("This size is out of stock");
+        return;
+      }
+
+      const cartItem: CartItem = {
+        product,
+        variantId: variant.id,
+        variantTitle: variant.title,
+        price: variant.price,
+        quantity: 1,
+        selectedOptions: variant.selectedOptions || [],
+      };
+
+      addItem(cartItem);
+      toast.success("Added to bag", {
+        description: `${node.title} - ${variant.title}`,
+        position: "top-center",
+      });
+      setSelectedSize(null);
       return;
     }
 
@@ -109,33 +153,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             />
           )}
 
-          {/* Quick Actions on Hover */}
-          <div className="absolute bottom-0 left-0 right-0 p-3
-                          translate-y-full group-hover:translate-y-0 
-                          transition-transform duration-300 ease-out space-y-2 bg-gradient-to-t from-background/90 to-transparent pt-8">
-            <Button
-              onClick={handleAddToCart}
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold uppercase tracking-wide text-xs h-10"
-              size="sm"
-            >
-              <ShoppingBag className="h-4 w-4 mr-2" />
-              Add to Cart
-            </Button>
-            <Button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setQuickViewOpen(true);
-              }}
-              variant="outline"
-              className="w-full bg-background/80 hover:bg-background text-foreground border-border text-xs h-9"
-              size="sm"
-            >
-              <Eye className="h-4 w-4 mr-2" />
-              Quick View
-            </Button>
-          </div>
-
           {/* Wishlist */}
           <button
             className="absolute top-2 right-2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm
@@ -170,15 +187,70 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 {formatPrice(price.amount, price.currencyCode)}
               </span>
               {isOnSale && discountPercentage > 0 && (
-                <span className="text-xs font-semibold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">
-                  {discountPercentage}% off
+                <span className="text-xs font-semibold text-green-600">
+                  - {discountPercentage}%
                 </span>
               )}
             </div>
           )}
 
-          {/* Inline Size Selector - Aurelia Style */}
-          <InlineSizeSelector product={product} className="pt-1" />
+          {/* Size Selector + Add to Cart - Only visible on hover (Aurelia Style) */}
+          {hasMultipleVariants && (
+            <div 
+              className="space-y-2 max-h-0 opacity-0 group-hover:max-h-40 group-hover:opacity-100 transition-all duration-300 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Size Options */}
+              <div className="flex flex-wrap gap-1 pt-1">
+                {sizes.map((size) => (
+                  <button
+                    key={size.index}
+                    onClick={(e) => handleSizeClick(size.index, e)}
+                    disabled={!size.available}
+                    className={cn(
+                      "min-w-[32px] h-7 px-2 text-xs font-medium border transition-all",
+                      "active:scale-95 touch-manipulation",
+                      selectedSize === size.index
+                        ? "border-foreground bg-foreground text-background"
+                        : size.available
+                        ? "border-border bg-background text-foreground hover:border-foreground"
+                        : "border-border/50 bg-muted/30 text-muted-foreground line-through cursor-not-allowed opacity-60"
+                    )}
+                  >
+                    {size.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* ADD TO CART Button */}
+              <button
+                onClick={handleAddToCart}
+                className={cn(
+                  "w-full h-10 text-xs font-semibold uppercase tracking-wider border-2 transition-all",
+                  selectedSize !== null
+                    ? "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
+                    : "border-muted-foreground/30 text-muted-foreground"
+                )}
+              >
+                Add to Cart
+              </button>
+            </div>
+          )}
+
+          {/* Single variant - show add to cart on hover */}
+          {!hasMultipleVariants && (
+            <div 
+              className="max-h-0 opacity-0 group-hover:max-h-20 group-hover:opacity-100 transition-all duration-300 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={handleAddToCart}
+                className="w-full h-10 text-xs font-semibold uppercase tracking-wider border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all mt-1"
+              >
+                Add to Cart
+              </button>
+            </div>
+          )}
         </div>
       </Link>
 
