@@ -125,7 +125,7 @@ const useMegaMenuProducts = () => {
   return { products, loading, getProductImage };
 };
 
-// Enhanced Mega Menu Component
+// Enhanced Mega Menu Component - Aurelia Style
 const MegaMenuDropdown = ({ 
   label, 
   items, 
@@ -144,62 +144,58 @@ const MegaMenuDropdown = ({
       {label}
     </NavigationMenuTrigger>
     <NavigationMenuContent>
-      <div className="w-[600px] p-6 bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl rounded-lg">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-5 pb-4 border-b border-border/50">
-          <h3 className="text-lg font-serif font-semibold text-foreground">{label}</h3>
-          <Link 
-            to={href} 
-            className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-          >
-            View All 
-            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-        
-        {/* Grid of items */}
-        <div className="grid grid-cols-2 gap-2">
-          {items.map((item) => {
-            const imageUrl = getProductImage(item.query);
-            return (
-              <Link
-                key={item.name}
-                to={item.href}
-                className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gradient-to-r hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
-              >
-                {/* Image container with elegant styling */}
-                <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 ring-1 ring-border/30 group-hover:ring-primary/30 transition-all shadow-sm group-hover:shadow-md">
-                  {loading ? (
-                    <Skeleton className="w-full h-full" />
-                  ) : imageUrl ? (
-                    <>
+      <div className="w-full bg-background border-t border-border">
+        <div className="container-wide py-8 mx-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-serif font-semibold text-foreground">{label}</h3>
+            <Link 
+              to={href} 
+              className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+            >
+              View All 
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          
+          {/* Category Cards Grid - Aurelia Style */}
+          <div className="grid grid-cols-5 gap-4">
+            {items.map((item) => {
+              const imageUrl = getProductImage(item.query);
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className="group relative"
+                >
+                  {/* Tall Card with Image */}
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary/30">
+                    {loading ? (
+                      <Skeleton className="w-full h-full" />
+                    ) : imageUrl ? (
                       <img 
                         src={imageUrl} 
                         alt={item.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </>
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/15 via-accent/10 to-secondary/20">
-                      <Shirt className="w-6 h-6 text-primary/30 mb-1" />
-                      <span className="text-[9px] text-muted-foreground/50">View</span>
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 via-secondary/30 to-accent/10">
+                        <Shirt className="w-12 h-12 text-primary/20 mb-2" />
+                        <span className="text-xs text-muted-foreground/50">Coming Soon</span>
+                      </div>
+                    )}
+                    
+                    {/* Category Label Overlay */}
+                    <div className="absolute bottom-3 right-3">
+                      <span className="inline-block px-3 py-1.5 text-xs font-semibold uppercase tracking-wide bg-white/95 text-foreground rounded shadow-sm backdrop-blur-sm">
+                        {item.name}
+                      </span>
                     </div>
-                  )}
-                </div>
-                
-                {/* Text */}
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
-                    {item.name}
-                  </h4>
-                  <p className="text-xs text-muted-foreground mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    Explore collection →
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </div>
     </NavigationMenuContent>
