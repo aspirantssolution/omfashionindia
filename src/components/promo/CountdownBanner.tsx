@@ -69,9 +69,9 @@ export const CountdownBanner = ({
 
   const TimeBlock = ({ value, label }: { value: number; label: string }) => (
     <div className="flex flex-col items-center">
-      <div className={`relative bg-background/20 backdrop-blur-sm rounded-lg px-3 py-2 min-w-[50px] md:min-w-[60px]
+      <div className={`relative bg-background/20 backdrop-blur-sm rounded-lg px-2 py-1.5 md:px-3 md:py-2 min-w-[42px] md:min-w-[60px]
                       ${isUrgent ? 'animate-pulse-subtle' : ''}`}>
-        <span className={`font-display text-2xl md:text-3xl font-bold text-primary-foreground
+        <span className={`font-display text-lg md:text-3xl font-bold text-primary-foreground
                         ${pulse && isUrgent ? 'scale-110' : 'scale-100'} transition-transform`}>
           {String(value).padStart(2, '0')}
         </span>
@@ -79,14 +79,14 @@ export const CountdownBanner = ({
           <span className="absolute -top-1 -right-1 w-2 h-2 bg-destructive rounded-full animate-ping" />
         )}
       </div>
-      <span className="text-xs md:text-sm text-primary-foreground/80 mt-1 uppercase tracking-wider">
+      <span className="text-[10px] md:text-sm text-primary-foreground/80 mt-0.5 md:mt-1 uppercase tracking-wider">
         {label}
       </span>
     </div>
   );
 
   const Separator = () => (
-    <span className={`text-2xl md:text-3xl font-bold text-primary-foreground/60 mx-1
+    <span className={`text-lg md:text-3xl font-bold text-primary-foreground/60 mx-0.5 md:mx-1
                     ${pulse ? 'opacity-100' : 'opacity-60'} transition-opacity`}>
       :
     </span>
