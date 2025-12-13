@@ -58,6 +58,7 @@ export default {
           rose: "hsl(var(--brand-rose))",
           cream: "hsl(var(--brand-cream))",
           deep: "hsl(var(--brand-deep))",
+          maroon: "hsl(var(--brand-maroon))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",

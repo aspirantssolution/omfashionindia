@@ -6,37 +6,37 @@
 
 @layer base {
   :root {
-    /* Om Fashion warm palette */
-    --background: 40 40% 98%;
-    --foreground: 30 20% 15%;
+    /* Om Fashion warm palette - inspired by Aurelia */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
 
-    --card: 40 30% 97%;
-    --card-foreground: 30 20% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
 
-    --popover: 40 30% 97%;
-    --popover-foreground: 30 20% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
 
-    /* Rich gold accent */
-    --primary: 35 70% 45%;
-    --primary-foreground: 40 40% 98%;
+    /* Rich maroon/burgundy accent - like Aurelia */
+    --primary: 350 65% 40%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Warm cream secondary */
-    --secondary: 40 25% 93%;
-    --secondary-foreground: 30 20% 15%;
+    /* Light warm gray secondary */
+    --secondary: 30 20% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 40 20% 90%;
-    --muted-foreground: 30 15% 45%;
+    --muted: 30 15% 93%;
+    --muted-foreground: 0 0% 45%;
 
-    /* Deep olive accent */
-    --accent: 90 25% 35%;
-    --accent-foreground: 40 40% 98%;
+    /* Gold accent */
+    --accent: 35 70% 45%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 50%;
-    --destructive-foreground: 40 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 35 20% 85%;
-    --input: 35 20% 85%;
-    --ring: 35 70% 45%;
+    --border: 30 15% 88%;
+    --input: 30 15% 88%;
+    --ring: 350 65% 40%;
 
     --radius: 0.25rem;
 
@@ -44,33 +44,35 @@
     --brand-gold: 35 70% 45%;
     --brand-gold-light: 40 60% 70%;
     --brand-olive: 90 25% 35%;
-    --brand-rose: 355 50% 65%;
+    --brand-rose: 350 65% 40%;
     --brand-cream: 40 40% 95%;
-    --brand-deep: 30 20% 15%;
+    --brand-deep: 0 0% 10%;
+    --brand-maroon: 350 65% 35%;
 
-    /* Announcement bar */
-    --announcement-bg: 355 65% 55%;
+    /* Announcement bar - Aurelia red */
+    --announcement-bg: 350 70% 45%;
     --announcement-text: 0 0% 100%;
 
     /* Gradients */
     --gradient-gold: linear-gradient(135deg, hsl(35 70% 45%), hsl(40 60% 55%));
-    --gradient-warm: linear-gradient(180deg, hsl(40 40% 98%), hsl(40 25% 93%));
-    --gradient-hero-overlay: linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.1) 100%);
+    --gradient-warm: linear-gradient(180deg, hsl(0 0% 100%), hsl(30 20% 96%));
+    --gradient-hero-overlay: linear-gradient(90deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 100%);
+    --gradient-maroon: linear-gradient(135deg, hsl(350 65% 40%), hsl(350 70% 50%));
 
     /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(35 20% 30% / 0.1);
-    --shadow-card: 0 2px 12px -2px hsl(35 20% 30% / 0.08);
-    --shadow-elevated: 0 8px 30px -8px hsl(35 20% 30% / 0.15);
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.08);
+    --shadow-card: 0 2px 12px -2px hsl(0 0% 0% / 0.06);
+    --shadow-elevated: 0 8px 30px -8px hsl(0 0% 0% / 0.12);
 
     /* Sidebar */
-    --sidebar-background: 40 30% 97%;
-    --sidebar-foreground: 30 20% 25%;
-    --sidebar-primary: 35 70% 45%;
-    --sidebar-primary-foreground: 40 40% 98%;
-    --sidebar-accent: 40 25% 93%;
-    --sidebar-accent-foreground: 30 20% 25%;
-    --sidebar-border: 35 20% 85%;
-    --sidebar-ring: 35 70% 45%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 20%;
+    --sidebar-primary: 350 65% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 20% 96%;
+    --sidebar-accent-foreground: 0 0% 20%;
+    --sidebar-border: 30 15% 88%;
+    --sidebar-ring: 350 65% 40%;
   }
 
   .dark {
