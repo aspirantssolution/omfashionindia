@@ -15,7 +15,7 @@ const Topwear = () => {
       title="Topwear"
       description="Discover our exquisite collection of ethnic tops, kurtas, and sets"
       subcategories={subcategories}
-      searchQuery="topwear OR kurta OR top OR shirt"
+      searchQuery="kurta OR kurti OR top OR shirt OR anarkali OR angrakha OR product_type:'Kurta' OR product_type:'Kurta Set' OR product_type:'Kurti Set'"
       categoryParam="topwear"
       headerImage={topwearHeader}
     />

@@ -14,7 +14,7 @@ const Sale = () => {
       title="Sale"
       description="Grab the best deals on ethnic wear - limited time offers!"
       subcategories={subcategories}
-      searchQuery="sale OR discount OR offer"
+      searchQuery="tag:sale OR sale OR discount OR offer"
       categoryParam="sale"
       headerImage={saleHeader}
     />

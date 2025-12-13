@@ -14,7 +14,7 @@ const Elleven = () => {
       title="ELLEVEN"
       description="Contemporary fusion wear for the modern woman"
       subcategories={subcategories}
-      searchQuery="elleven OR contemporary OR fusion OR indo-western"
+      searchQuery="elleven OR contemporary OR fusion OR indo-western OR casual OR dress"
       categoryParam="elleven"
       headerImage={ellevenHeader}
     />

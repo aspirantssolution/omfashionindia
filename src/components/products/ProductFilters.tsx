@@ -18,6 +18,7 @@ export const productTypes = [
   "Dress",
   "Lehenga",
   "Saree",
+  "Footwear",
 ];
 
 export const colorOptions = [
@@ -33,6 +34,8 @@ export const colorOptions = [
   { name: "White", value: "white", hex: "#FFFFFF" },
   { name: "Black", value: "black", hex: "#171717" },
   { name: "Beige", value: "beige", hex: "#D4C4A8" },
+  { name: "Gold", value: "gold", hex: "#D4AF37" },
+  { name: "Rose", value: "rose", hex: "#F43F5E" },
 ];
 
 export const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
