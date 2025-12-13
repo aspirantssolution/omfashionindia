@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import saleHeader from "@/assets/headers/sale-header.png";
 
 const subcategories = [
   { name: "Under ₹1999", slug: "under-1999", description: "Budget Friendly" },
@@ -15,6 +16,7 @@ const Sale = () => {
       subcategories={subcategories}
       searchQuery="sale OR discount OR offer"
       categoryParam="sale"
+      headerImage={saleHeader}
     />
   );
 };

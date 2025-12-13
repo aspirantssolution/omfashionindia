@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/products/ProductCard";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Loader2, SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import collectionsHeader from "@/assets/headers/collections-header.png";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -348,14 +349,22 @@ const Collections = () => {
       <Header />
       <main>
         {/* Page Header */}
-        <div className="bg-secondary py-12 md:py-16">
-          <div className="container-wide">
-            <ScrollReveal>
-              <h1 className="section-title text-center">All Collections</h1>
-              <p className="text-muted-foreground text-center mt-4 max-w-2xl mx-auto">
-                Explore our complete range of handcrafted ethnic wear, designed for every occasion
-              </p>
-            </ScrollReveal>
+        <div className="relative h-[300px] md:h-[400px] overflow-hidden">
+          <img 
+            src={collectionsHeader} 
+            alt="All Collections"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="container-wide text-center">
+              <ScrollReveal>
+                <h1 className="section-title text-white text-center">All Collections</h1>
+                <p className="text-white/90 text-center mt-4 max-w-2xl mx-auto">
+                  Explore our complete range of handcrafted ethnic wear, designed for every occasion
+                </p>
+              </ScrollReveal>
+            </div>
           </div>
         </div>
 
