@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductFilters, FilterState, CollapsibleState, colorOptions, productTypes, formatPriceLabelUtil } from "@/components/products/ProductFilters";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
-import { Loader2, SlidersHorizontal, X } from "lucide-react";
+import { Loader2, SlidersHorizontal, X, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -30,6 +30,10 @@ interface Subcategory {
   slug: string;
   description: string;
   image?: string;
+}
+
+interface SubcategoryWithImage extends Subcategory {
+  dynamicImage?: string;
 }
 
 interface CategoryPageLayoutProps {
@@ -66,6 +70,7 @@ export const CategoryPageLayout = ({
   const [sortBy, setSortBy] = useState("featured");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [maxPrice, setMaxPrice] = useState(15000);
+  const [subcategoryImages, setSubcategoryImages] = useState<Record<string, string>>({});
 
   const [filterState, setFilterState] = useState<FilterState>({
     selectedTypes: [],
@@ -101,6 +106,30 @@ export const CategoryPageLayout = ({
           const calculatedMax = Math.ceil(Math.max(...prices) / 1000) * 1000;
           setMaxPrice(calculatedMax);
           setFilterState(prev => ({ ...prev, priceRange: [0, calculatedMax] }));
+          
+          // Build subcategory images from products
+          const imageMap: Record<string, string> = {};
+          subcategories.forEach(cat => {
+            if (!cat.image) {
+              // Find first product matching this subcategory
+              const matchingProduct = fetchedProducts.find(p => {
+                const title = p.node.title.toLowerCase();
+                const description = p.node.description?.toLowerCase() || "";
+                const tags = p.node.tags?.map(t => t.toLowerCase()) || [];
+                const slug = cat.slug.toLowerCase();
+                const name = cat.name.toLowerCase();
+                return title.includes(slug) || 
+                       title.includes(name.split(' ')[0]) || 
+                       description.includes(slug) ||
+                       tags.some(t => t.includes(slug));
+              });
+              
+              if (matchingProduct?.node.images?.edges?.[0]?.node?.url) {
+                imageMap[cat.slug] = matchingProduct.node.images.edges[0].node.url;
+              }
+            }
+          });
+          setSubcategoryImages(imageMap);
         }
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -109,7 +138,7 @@ export const CategoryPageLayout = ({
       }
     };
     loadProducts();
-  }, [searchQuery]);
+  }, [searchQuery, subcategories]);
 
   const productCounts = useMemo(() => {
     const typeCounts: Record<string, number> = {};
@@ -309,17 +338,27 @@ export const CategoryPageLayout = ({
                   className="flex-shrink-0 w-36 md:w-auto group"
                 >
                   <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-secondary/50 mb-2">
-                    {cat.image ? (
-                      <img 
-                        src={cat.image} 
-                        alt={cat.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary">
-                        <span className="text-3xl font-display text-primary/60">{cat.name.charAt(0)}</span>
-                      </div>
-                    )}
+                    {(() => {
+                      const imageUrl = cat.image || subcategoryImages[cat.slug];
+                      if (imageUrl) {
+                        return (
+                          <img 
+                            src={imageUrl} 
+                            alt={cat.name}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        );
+                      }
+                      // Beautiful fallback with gradient and icon
+                      return (
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-secondary/30 to-primary/20 group-hover:from-primary/20 group-hover:to-primary/30 transition-all duration-300">
+                          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2 group-hover:bg-primary/20 transition-colors">
+                            <ImageOff className="w-6 h-6 text-primary/40" />
+                          </div>
+                          <span className="text-xs text-muted-foreground/60">Coming Soon</span>
+                        </div>
+                      );
+                    })()}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
                       <h3 className="font-medium text-sm group-hover:text-primary-foreground transition-colors">
