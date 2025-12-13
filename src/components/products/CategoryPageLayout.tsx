@@ -146,10 +146,16 @@ export const CategoryPageLayout = ({
     const sizeCounts: Record<string, number> = {};
 
     products.forEach((p) => {
+      // Count by actual Shopify productType
+      const shopifyType = p.node.productType || "";
+      if (shopifyType) {
+        typeCounts[shopifyType] = (typeCounts[shopifyType] || 0) + 1;
+      }
+      
+      // Also count types that match in title for fallback
       productTypes.forEach((type) => {
-        const productType = p.node.variants?.edges?.[0]?.node?.title?.toLowerCase() || "";
         const productTitle = p.node.title.toLowerCase();
-        if (productType.includes(type.toLowerCase()) || productTitle.includes(type.toLowerCase())) {
+        if (productTitle.includes(type.toLowerCase()) && !typeCounts[type]) {
           typeCounts[type] = (typeCounts[type] || 0) + 1;
         }
       });
@@ -179,10 +185,10 @@ export const CategoryPageLayout = ({
 
     if (selectedTypes.length > 0) {
       result = result.filter((p) => {
-        const productType = p.node.variants?.edges?.[0]?.node?.title?.toLowerCase() || "";
+        const shopifyType = p.node.productType?.toLowerCase() || "";
         const productTitle = p.node.title.toLowerCase();
         return selectedTypes.some(type => 
-          productType.includes(type.toLowerCase()) || 
+          shopifyType === type.toLowerCase() || 
           productTitle.includes(type.toLowerCase())
         );
       });
