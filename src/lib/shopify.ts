@@ -307,7 +307,16 @@ export async function createStorefrontCheckout(items: CartItem[]): Promise<strin
     throw new Error('No checkout URL returned from Shopify');
   }
 
-  const url = new URL(cart.checkoutUrl);
+  // Parse the checkout URL and ensure it uses the Shopify domain
+  // This fixes 404 errors when custom domain points to Lovable instead of Shopify
+  let checkoutUrl = cart.checkoutUrl;
+  const url = new URL(checkoutUrl);
+  
+  // Replace any custom domain with the Shopify permanent domain for checkout
+  if (!url.hostname.includes('myshopify.com')) {
+    url.hostname = SHOPIFY_STORE_PERMANENT_DOMAIN;
+  }
+  
   url.searchParams.set('channel', 'online_store');
   return url.toString();
 }
