@@ -307,9 +307,14 @@ export async function createStorefrontCheckout(items: CartItem[]): Promise<strin
     throw new Error('No checkout URL returned from Shopify');
   }
 
-  // Normalize the checkout URL so it always uses the Shopify permanent domain
+  // Parse the checkout URL and ensure it uses the Shopify permanent domain
+  // The API returns custom domain URLs which may not have checkout configured
   const url = new URL(cart.checkoutUrl);
+  
+  // Always force the myshopify.com domain for checkout
   url.hostname = SHOPIFY_STORE_PERMANENT_DOMAIN;
+  
+  // Add channel parameter for proper checkout access
   url.searchParams.set("channel", "online_store");
 
   const finalUrl = url.toString();
