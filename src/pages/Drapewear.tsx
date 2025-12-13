@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import drapewearHeader from "@/assets/headers/drapewear-header.png";
 
 const subcategories = [
   { name: "Dupatta", slug: "dupatta", description: "Elegant Dupattas" },
@@ -14,6 +15,7 @@ const Drapewear = () => {
       subcategories={subcategories}
       searchQuery="dupatta OR shawl OR stole OR saree"
       categoryParam="drapewear"
+      headerImage={drapewearHeader}
     />
   );
 };

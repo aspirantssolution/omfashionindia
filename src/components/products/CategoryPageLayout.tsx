@@ -39,6 +39,7 @@ interface CategoryPageLayoutProps {
   searchQuery: string;
   categoryParam?: string;
   hideCategories?: boolean;
+  headerImage?: string;
 }
 
 const getProductDiscount = (product: ShopifyProduct): number => {
@@ -57,6 +58,7 @@ export const CategoryPageLayout = ({
   searchQuery,
   categoryParam = "",
   hideCategories = false,
+  headerImage,
 }: CategoryPageLayoutProps) => {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<ShopifyProduct[]>([]);
@@ -276,14 +278,24 @@ export const CategoryPageLayout = ({
       <Header />
       <main>
         {/* Hero Banner */}
-        <div className="bg-gradient-to-r from-primary/10 to-secondary py-12 md:py-16">
-          <div className="container-wide text-center">
-            <ScrollReveal>
-              <h1 className="font-display text-4xl md:text-5xl font-light mb-4">{title}</h1>
-              <p className="text-muted-foreground max-w-2xl mx-auto">{description}</p>
-            </ScrollReveal>
+        {headerImage ? (
+          <div className="relative w-full overflow-hidden">
+            <img 
+              src={headerImage} 
+              alt={title}
+              className="w-full h-auto object-cover"
+            />
           </div>
-        </div>
+        ) : (
+          <div className="bg-gradient-to-r from-primary/10 to-secondary py-12 md:py-16">
+            <div className="container-wide text-center">
+              <ScrollReveal>
+                <h1 className="font-display text-4xl md:text-5xl font-light mb-4">{title}</h1>
+                <p className="text-muted-foreground max-w-2xl mx-auto">{description}</p>
+              </ScrollReveal>
+            </div>
+          </div>
+        )}
 
         {/* Subcategories Grid with Images */}
         {subcategories.length > 0 && (
