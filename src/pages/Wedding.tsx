@@ -15,7 +15,7 @@ const Wedding = () => {
       title="Wedding Collection"
       description="Exquisite wedding wear crafted for your special moments"
       subcategories={subcategories}
-      searchQuery="wedding OR bridal OR lehenga OR reception"
+      searchQuery="wedding OR bridal OR lehenga OR reception OR silk OR anarkali OR product_type:'Wedding Wear'"
       categoryParam="wedding"
       headerImage={weddingHeader}
     />

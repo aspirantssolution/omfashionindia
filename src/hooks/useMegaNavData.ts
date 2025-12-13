@@ -110,6 +110,43 @@ export interface FeaturedImage {
   description: string;
 }
 
+// Helper function to build collections from products when no Shopify collections exist
+function buildCollectionsFromProducts(products: any[]): CollectionItem[] {
+  const categoryMap: Record<string, { product: any; count: number }> = {};
+  
+  products.forEach((edge: any) => {
+    const productType = edge.node.title?.toLowerCase() || '';
+    const imageUrl = edge.node.images?.edges?.[0]?.node?.url;
+    if (!imageUrl) return;
+    
+    // Categorize based on product title keywords
+    let category = 'Others';
+    if (productType.includes('kurta') || productType.includes('kurti')) category = 'Kurtas';
+    else if (productType.includes('anarkali')) category = 'Anarkalis';
+    else if (productType.includes('dress')) category = 'Dresses';
+    else if (productType.includes('lehenga')) category = 'Lehengas';
+    else if (productType.includes('saree')) category = 'Sarees';
+    else if (productType.includes('heel') || productType.includes('flat') || productType.includes('jutti') || productType.includes('footwear')) category = 'Footwear';
+    else if (productType.includes('silk') || productType.includes('wedding')) category = 'Wedding';
+    
+    if (!categoryMap[category]) {
+      categoryMap[category] = { product: edge.node, count: 1 };
+    } else {
+      categoryMap[category].count++;
+    }
+  });
+  
+  return Object.entries(categoryMap)
+    .filter(([_, data]) => data.product.images?.edges?.[0]?.node?.url)
+    .slice(0, 4)
+    .map(([category, data]) => ({
+      title: category,
+      href: `/collections?category=${category.toLowerCase()}`,
+      description: `Explore our ${category} collection`,
+      image: data.product.images.edges[0].node.url,
+    }));
+}
+
 // GraphQL query to fetch collections
 const COLLECTIONS_QUERY = `
   query GetCollections($first: Int!) {
@@ -175,6 +212,10 @@ export function useMegaNavData() {
         // Fetch all collections from Shopify
         const collectionsData = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 30 });
         
+        // Also fetch some products to use as fallback images
+        const productsData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { first: 20 });
+        const availableProducts = productsData?.data?.products?.edges || [];
+        
         if (collectionsData?.data?.collections?.edges) {
           const allCollections = collectionsData.data.collections.edges;
           
@@ -207,6 +248,12 @@ export function useMegaNavData() {
 
           if (mainCollections.length > 0) {
             setCollections(mainCollections);
+          } else if (availableProducts.length > 0) {
+            // Fallback: Build collections from products based on product types
+            const productCollections = buildCollectionsFromProducts(availableProducts);
+            if (productCollections.length > 0) {
+              setCollections(productCollections);
+            }
           }
 
           // Filter for wedding categories
@@ -282,11 +329,19 @@ export function useMegaNavData() {
           }
         }
 
-        // Fetch featured products (tagged with 'featured')
-        const featuredData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { 
+        // Fetch featured products (tagged with 'featured') or fallback to any products
+        let featuredData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { 
           first: 4, 
           query: "tag:featured" 
         });
+
+        // If no featured products found, fetch any products as fallback
+        if (!featuredData?.data?.products?.edges?.length || 
+            featuredData.data.products.edges.filter((edge: any) => edge.node.images?.edges?.[0]?.node?.url).length === 0) {
+          featuredData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { 
+            first: 4 
+          });
+        }
 
         if (featuredData?.data?.products?.edges) {
           const shopifyFeatured = featuredData.data.products.edges

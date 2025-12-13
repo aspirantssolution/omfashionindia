@@ -14,7 +14,7 @@ const Footwear = () => {
       title="Footwear"
       description="Step out in style with our collection of ethnic footwear"
       subcategories={subcategories}
-      searchQuery="heels OR flats OR wedges OR juttis OR footwear OR sandal"
+      searchQuery="heels OR flats OR wedges OR juttis OR footwear OR sandal OR stiletto OR ballet OR product_type:'Footwear'"
       categoryParam="footwear"
       headerImage={footwearHeader}
     />
