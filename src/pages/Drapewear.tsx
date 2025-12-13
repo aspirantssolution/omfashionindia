@@ -13,7 +13,7 @@ const Drapewear = () => {
       title="Drapewear"
       description="Elegant drapes to complete your ethnic ensemble"
       subcategories={subcategories}
-      searchQuery="dupatta OR shawl OR stole OR saree"
+      searchQuery="product_type:'Saree' OR product_type:'Dupatta' OR product_type:'Shawl' OR product_type:'Stole'"
       categoryParam="drapewear"
       headerImage={drapewearHeader}
     />

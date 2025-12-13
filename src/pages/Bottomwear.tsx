@@ -15,7 +15,7 @@ const Bottomwear = () => {
       title="Bottomwear"
       description="Discover your perfect fit with our collection of ethnic bottoms"
       subcategories={subcategories}
-      searchQuery="palazzo OR pants OR trouser OR salwar OR churidar OR skirt OR sharara OR product_type:'Kurta Set'"
+      searchQuery="product_type:'Palazzo' OR product_type:'Trouser' OR product_type:'Salwar' OR product_type:'Churidar' OR product_type:'Skirt' OR product_type:'Sharara Set'"
       categoryParam="bottomwear"
       headerImage={bottomwearHeader}
     />

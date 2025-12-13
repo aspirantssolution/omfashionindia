@@ -14,11 +14,16 @@ export const productTypes = [
   "Kurta Set",
   "Kurti Set",
   "Anarkali Suit",
-  "Wedding Wear",
-  "Dress",
   "Lehenga",
   "Saree",
+  "Gown",
+  "Sharara Set",
+  "Dress",
   "Footwear",
+  "Dupatta",
+  "Shawl",
+  "Wedding Wear",
+  "Festive Wear",
 ];
 
 export const colorOptions = [

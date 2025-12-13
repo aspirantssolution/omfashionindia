@@ -12,32 +12,45 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { fetchProducts, ShopifyProduct } from '@/lib/shopify';
 
-// Subcategory config with display names and search queries
+// Subcategory config with display names and search queries using product_type
 const subcategoryConfig: Record<string, Record<string, { name: string; query: string }>> = {
   topwear: {
-    kurtas: { name: 'Kurtas', query: 'kurta' },
-    'kurta-sets': { name: 'Kurta Sets', query: 'kurta set' },
-    kurtis: { name: 'Kurtis', query: 'kurti' },
-    tops: { name: 'Tops', query: 'top' },
-    jackets: { name: 'Jackets', query: 'jacket' },
+    kurtas: { name: 'Kurtas', query: "product_type:'Kurta'" },
+    'kurta-sets': { name: 'Kurta Sets', query: "product_type:'Kurta Set'" },
+    kurtis: { name: 'Kurtis', query: "product_type:'Kurti Set'" },
+    tops: { name: 'Tops', query: "product_type:'Top'" },
+    jackets: { name: 'Jackets', query: "product_type:'Jacket'" },
   },
   bottomwear: {
-    palazzo: { name: 'Palazzo', query: 'palazzo' },
-    trousers: { name: 'Trousers', query: 'trouser' },
-    churidars: { name: 'Churidars & Salwars', query: 'churidar OR salwar' },
-    skirts: { name: 'Skirts', query: 'skirt' },
-    sharara: { name: 'Sharara', query: 'sharara' },
+    palazzo: { name: 'Palazzo', query: "product_type:'Palazzo'" },
+    trousers: { name: 'Trousers', query: "product_type:'Trouser'" },
+    churidars: { name: 'Churidars & Salwars', query: "product_type:'Salwar' OR product_type:'Churidar'" },
+    skirts: { name: 'Skirts', query: "product_type:'Skirt'" },
+    sharara: { name: 'Sharara', query: "product_type:'Sharara Set'" },
   },
   drapewear: {
-    dupatta: { name: 'Dupatta', query: 'dupatta' },
-    shawl: { name: 'Shawls', query: 'shawl' },
-    sarees: { name: 'Sarees', query: 'saree' },
+    dupatta: { name: 'Dupatta', query: "product_type:'Dupatta'" },
+    shawl: { name: 'Shawls', query: "product_type:'Shawl' OR product_type:'Stole'" },
+    sarees: { name: 'Sarees', query: "product_type:'Saree'" },
   },
   footwear: {
-    heels: { name: 'Heels', query: 'heel' },
-    flats: { name: 'Flats', query: 'flat' },
-    wedges: { name: 'Wedges', query: 'wedge' },
-    juttis: { name: 'Juttis', query: 'jutti' },
+    heels: { name: 'Heels', query: "product_type:'Heels'" },
+    flats: { name: 'Flats', query: "product_type:'Flats'" },
+    wedges: { name: 'Wedges', query: "product_type:'Wedges'" },
+    juttis: { name: 'Juttis', query: "product_type:'Juttis'" },
+  },
+  wedding: {
+    lehengas: { name: 'Lehengas', query: "product_type:'Lehenga'" },
+    anarkalis: { name: 'Anarkalis', query: "product_type:'Anarkali Suit'" },
+    gowns: { name: 'Gowns', query: "product_type:'Gown'" },
+    sarees: { name: 'Sarees', query: "product_type:'Saree'" },
+    sharara: { name: 'Sharara Sets', query: "product_type:'Sharara Set'" },
+  },
+  festive: {
+    diwali: { name: 'Diwali', query: "tag:diwali" },
+    eid: { name: 'Eid', query: "tag:eid" },
+    holi: { name: 'Holi', query: "tag:holi" },
+    navratri: { name: 'Navratri', query: "tag:navratri" },
   },
 };
 
