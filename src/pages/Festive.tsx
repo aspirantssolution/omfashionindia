@@ -14,7 +14,7 @@ const Festive = () => {
       title="Festive Collection"
       description="Make every celebration memorable with our vibrant festive wear"
       subcategories={subcategories}
-      searchQuery="festive OR diwali OR eid OR holi OR navratri OR tag:festive OR embroidered"
+      searchQuery="tag:festive OR tag:diwali OR tag:eid OR tag:holi OR tag:navratri OR product_type:'Festive Wear'"
       categoryParam="festive"
       headerImage={festiveHeader}
     />

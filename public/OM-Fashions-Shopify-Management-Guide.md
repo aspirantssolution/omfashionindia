@@ -37,6 +37,63 @@
 
 ## Managing Products
 
+### Product Types Reference (IMPORTANT!)
+
+When adding products, use one of these **exact product types** in the "Product type" field to ensure they appear in the correct website category:
+
+#### Topwear Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Kurta` | Standalone kurtas |
+| `Kurta Set` | Kurta with palazzo/pants sets |
+| `Kurti Set` | Kurti with palazzo sets |
+| `Anarkali Suit` | Floor-length anarkali suits |
+| `Top` | Western/Indo-western tops |
+| `Jacket` | Jackets, capes, shrugs |
+
+#### Bottomwear Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Palazzo` | Palazzo pants |
+| `Trouser` | Trousers and pants |
+| `Salwar` | Traditional salwars |
+| `Churidar` | Churidar pants |
+| `Skirt` | Ethnic skirts |
+| `Sharara Set` | Sharara sets |
+
+#### Wedding Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Wedding Wear` | General wedding attire |
+| `Lehenga` | Bridal and wedding lehengas |
+| `Gown` | Reception and sangeet gowns |
+
+#### Drapewear Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Saree` | Traditional and contemporary sarees |
+| `Dupatta` | Standalone dupattas |
+| `Shawl` | Shawls |
+| `Stole` | Stoles |
+
+#### Footwear Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Footwear` | General footwear |
+| `Heels` | Heel sandals |
+| `Flats` | Flat sandals |
+| `Wedges` | Wedge sandals |
+| `Juttis` | Traditional juttis |
+
+#### Festive Product Types
+| Product Type | Description |
+|-------------|-------------|
+| `Festive Wear` | General festive attire |
+
+**Note:** Product types are case-sensitive. Use exact spelling shown above.
+
+---
+
 ### Adding a New Product
 
 1. Go to **Products** → **Add product**
@@ -46,6 +103,7 @@
 |-------|-------------|---------|
 | **Title** | Product name | "Pink Silk Anarkali Suit" |
 | **Description** | Detailed product info | Fabric, care instructions, etc. |
+| **Product type** | **Use types from list above!** | "Anarkali Suit" |
 | **Media** | Product images | Upload high-quality photos |
 | **Price** | Selling price | ₹4,999 |
 | **Compare at price** | Original price (for sales) | ₹6,999 |
