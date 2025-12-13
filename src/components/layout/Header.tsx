@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { User, Menu, Package } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { User, Menu, Package, LogOut, Shield, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -16,43 +16,51 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/contexts/AuthContext";
 import omLogo from "@/assets/logo/om-logo.jpg";
 
-// Category data with search queries
+// Category data with proper subcategory routes
 const topwearItems = [
-  { name: "Kurtas", href: "/collections?category=topwear&type=kurtas", query: "kurta" },
-  { name: "Kurta Sets", href: "/collections?category=topwear&type=kurta-sets", query: "kurta set" },
-  { name: "Kurtis", href: "/collections?category=topwear&type=kurtis", query: "kurti" },
-  { name: "Tops", href: "/collections?category=topwear&type=tops", query: "top" },
-  { name: "Jackets & Capes", href: "/collections?category=topwear&type=jackets", query: "jacket" },
+  { name: "Kurtas", href: "/topwear/kurtas", query: "kurta" },
+  { name: "Kurta Sets", href: "/topwear/kurta-sets", query: "kurta set" },
+  { name: "Kurtis", href: "/topwear/kurtis", query: "kurti" },
+  { name: "Tops", href: "/topwear/tops", query: "top" },
+  { name: "Jackets & Capes", href: "/topwear/jackets", query: "jacket" },
 ];
 
 const bottomwearItems = [
-  { name: "Palazzo & Culottes", href: "/collections?category=bottomwear&type=palazzo", query: "palazzo" },
-  { name: "Trousers & Pants", href: "/collections?category=bottomwear&type=trousers", query: "trouser pant" },
-  { name: "Churidars & Salwars", href: "/collections?category=bottomwear&type=churidars", query: "churidar salwar" },
-  { name: "Skirts", href: "/collections?category=bottomwear&type=skirts", query: "skirt" },
-  { name: "Sharara", href: "/collections?category=bottomwear&type=sharara", query: "sharara" },
+  { name: "Palazzo & Culottes", href: "/bottomwear/palazzo", query: "palazzo" },
+  { name: "Trousers & Pants", href: "/bottomwear/trousers", query: "trouser pant" },
+  { name: "Churidars & Salwars", href: "/bottomwear/churidars", query: "churidar salwar" },
+  { name: "Skirts", href: "/bottomwear/skirts", query: "skirt" },
+  { name: "Sharara", href: "/bottomwear/sharara", query: "sharara" },
 ];
 
 const drapewearItems = [
-  { name: "Dupatta", href: "/collections?category=drapewear&type=dupatta", query: "dupatta" },
-  { name: "Shawl & Stole", href: "/collections?category=drapewear&type=shawl", query: "shawl stole" },
-  { name: "Sarees", href: "/collections?category=drapewear&type=sarees", query: "saree" },
+  { name: "Dupatta", href: "/drapewear/dupatta", query: "dupatta" },
+  { name: "Shawl & Stole", href: "/drapewear/shawl", query: "shawl stole" },
+  { name: "Sarees", href: "/drapewear/sarees", query: "saree" },
 ];
 
 const footwearItems = [
-  { name: "Heels", href: "/collections?category=footwear&type=heels", query: "heels" },
-  { name: "Flats", href: "/collections?category=footwear&type=flats", query: "flats" },
-  { name: "Wedges", href: "/collections?category=footwear&type=wedges", query: "wedges" },
-  { name: "Juttis", href: "/collections?category=footwear&type=juttis", query: "jutti" },
+  { name: "Heels", href: "/footwear/heels", query: "heels" },
+  { name: "Flats", href: "/footwear/flats", query: "flats" },
+  { name: "Wedges", href: "/footwear/wedges", query: "wedges" },
+  { name: "Juttis", href: "/footwear/juttis", query: "jutti" },
 ];
 
 const mobileNavLinks = [
   { name: "Fresh Arrivals", href: "/" },
-  { name: "Online Exclusive", href: "/collections?filter=exclusive" },
+  { name: "Collections", href: "/collections" },
   { name: "Wedding", href: "/wedding" },
   { name: "Topwear", href: "/topwear" },
   { name: "Bottomwear", href: "/bottomwear" },
@@ -71,7 +79,7 @@ const useMegaMenuProducts = () => {
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const fetchedProducts = await fetchProducts(20);
+        const fetchedProducts = await fetchProducts(30);
         setProducts(fetchedProducts);
       } catch (error) {
         console.error("Error fetching mega menu products:", error);
@@ -87,11 +95,9 @@ const useMegaMenuProducts = () => {
     const matchedProduct = products.find(p => {
       const title = p.node.title.toLowerCase();
       const description = p.node.description?.toLowerCase() || "";
-      const tags = p.node.tags?.join(' ').toLowerCase() || "";
       return terms.some(term => 
         title.includes(term) || 
-        description.includes(term) || 
-        tags.includes(term)
+        description.includes(term)
       );
     });
     return matchedProduct?.node.images?.edges?.[0]?.node?.url || null;
@@ -100,7 +106,7 @@ const useMegaMenuProducts = () => {
   return { products, loading, getProductImage };
 };
 
-// Mega Menu Component with real images
+// Enhanced Mega Menu Component
 const MegaMenuDropdown = ({ 
   label, 
   items, 
@@ -115,47 +121,63 @@ const MegaMenuDropdown = ({
   loading: boolean;
 }) => (
   <NavigationMenuItem>
-    <NavigationMenuTrigger className="h-auto px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent">
+    <NavigationMenuTrigger className="h-auto px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-primary">
       {label}
     </NavigationMenuTrigger>
     <NavigationMenuContent>
-      <div className="w-[520px] p-6 bg-background border border-border shadow-lg">
-        <div className="mb-4">
+      <div className="w-[600px] p-6 bg-background/95 backdrop-blur-xl border border-border/50 shadow-2xl rounded-lg">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-5 pb-4 border-b border-border/50">
+          <h3 className="text-lg font-serif font-semibold text-foreground">{label}</h3>
           <Link 
             to={href} 
-            className="text-sm font-semibold text-primary hover:underline uppercase tracking-wide"
+            className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
-            View All {label} →
+            View All 
+            <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        
+        {/* Grid of items */}
+        <div className="grid grid-cols-2 gap-2">
           {items.map((item) => {
             const imageUrl = getProductImage(item.query);
             return (
               <Link
                 key={item.name}
                 to={item.href}
-                className="group flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors"
+                className="group flex items-center gap-4 p-3 rounded-xl hover:bg-gradient-to-r hover:from-primary/5 hover:to-accent/5 transition-all duration-300"
               >
-                <div className="w-16 h-16 rounded-md overflow-hidden flex-shrink-0 bg-secondary/30">
+                {/* Image container with elegant styling */}
+                <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 ring-1 ring-border/30 group-hover:ring-primary/30 transition-all shadow-sm group-hover:shadow-md">
                   {loading ? (
                     <Skeleton className="w-full h-full" />
                   ) : imageUrl ? (
-                    <img 
-                      src={imageUrl} 
-                      alt={item.name}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                    />
+                    <>
+                      <img 
+                        src={imageUrl} 
+                        alt={item.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary">
-                      <span className="text-xl font-display text-primary/60">{item.name.charAt(0)}</span>
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5">
+                      <span className="text-2xl font-serif font-bold text-primary/40">
+                        {item.name.charAt(0)}
+                      </span>
                     </div>
                   )}
                 </div>
-                <div>
-                  <h4 className="text-sm font-medium group-hover:text-primary transition-colors">
+                
+                {/* Text */}
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-sm font-medium text-foreground group-hover:text-primary transition-colors truncate">
                     {item.name}
                   </h4>
+                  <p className="text-xs text-muted-foreground mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    Explore collection →
+                  </p>
                 </div>
               </Link>
             );
@@ -166,12 +188,80 @@ const MegaMenuDropdown = ({
   </NavigationMenuItem>
 );
 
+// User Menu Component
+const UserMenu = () => {
+  const { user, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
+
+  if (!user) {
+    return (
+      <Button 
+        variant="ghost" 
+        size="icon" 
+        className="h-9 w-9"
+        onClick={() => navigate('/auth')}
+      >
+        <User className="h-5 w-5" />
+      </Button>
+    );
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-9 w-9 relative">
+          <User className="h-5 w-5" />
+          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <div className="px-3 py-2">
+          <p className="text-sm font-medium truncate">{user.email}</p>
+          <p className="text-xs text-muted-foreground">
+            {isAdmin ? 'Administrator' : 'Customer'}
+          </p>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/orders" className="cursor-pointer">
+            <Package className="h-4 w-4 mr-2" />
+            My Orders
+          </Link>
+        </DropdownMenuItem>
+        {isAdmin && (
+          <DropdownMenuItem asChild>
+            <Link to="/admin" className="cursor-pointer">
+              <Shield className="h-4 w-4 mr-2" />
+              Admin Panel
+            </Link>
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem 
+          onClick={handleSignOut}
+          className="cursor-pointer text-destructive focus:text-destructive"
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Sign Out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { loading, getProductImage } = useMegaMenuProducts();
+  const { user, isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 bg-background border-b border-border shadow-sm">
+    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm">
       <div className="container-wide">
         <div className="flex items-center justify-between h-14 lg:h-16">
           {/* Mobile Menu */}
@@ -191,6 +281,58 @@ export const Header = () => {
                   />
                 </Link>
               </div>
+              
+              {/* Mobile Auth Section */}
+              <div className="p-4 border-b border-border bg-accent/30">
+                {user ? (
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm font-medium truncate">{user.email}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {isAdmin ? 'Administrator' : 'Customer'}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      {isAdmin && (
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => {
+                            navigate('/admin');
+                            setMobileMenuOpen(false);
+                          }}
+                        >
+                          <Shield className="h-4 w-4 mr-1" />
+                          Admin
+                        </Button>
+                      )}
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={async () => {
+                          await signOut();
+                          setMobileMenuOpen(false);
+                        }}
+                      >
+                        <LogOut className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button 
+                    className="w-full"
+                    onClick={() => {
+                      navigate('/auth');
+                      setMobileMenuOpen(false);
+                    }}
+                  >
+                    <User className="h-4 w-4 mr-2" />
+                    Sign In
+                  </Button>
+                )}
+              </div>
+              
               <nav className="flex flex-col p-4">
                 {mobileNavLinks.map((link) => (
                   <Link
@@ -229,10 +371,10 @@ export const Header = () => {
               
               <NavigationMenuItem>
                 <Link
-                  to="/collections?filter=exclusive"
+                  to="/collections"
                   className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
                 >
-                  Online Exclusive
+                  Collections
                 </Link>
               </NavigationMenuItem>
               
@@ -301,7 +443,7 @@ export const Header = () => {
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 hover:text-primary transition-colors"
                 >
                   <Package className="h-3.5 w-3.5" />
-                  Manage Order
+                  Orders
                 </Link>
               </NavigationMenuItem>
             </NavigationMenuList>
@@ -310,9 +452,7 @@ export const Header = () => {
           {/* Actions */}
           <div className="flex items-center gap-1">
             <SearchDialog />
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <User className="h-5 w-5" />
-            </Button>
+            <UserMenu />
             <CartDrawer />
           </div>
         </div>
