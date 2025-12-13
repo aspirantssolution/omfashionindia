@@ -8,12 +8,14 @@ interface ProductGridProps {
   title?: string;
   subtitle?: string;
   limit?: number;
+  searchQuery?: string;
 }
 
 export const ProductGrid = ({ 
   title = "Our Collection", 
   subtitle = "Discover our handpicked selection of ethnic wear",
-  limit = 8 
+  limit = 8,
+  searchQuery
 }: ProductGridProps) => {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +25,7 @@ export const ProductGrid = ({
     const loadProducts = async () => {
       try {
         setLoading(true);
-        const data = await fetchProducts(limit);
+        const data = await fetchProducts(limit, searchQuery);
         setProducts(data);
       } catch (err) {
         setError("Failed to load products");
@@ -34,7 +36,7 @@ export const ProductGrid = ({
     };
 
     loadProducts();
-  }, [limit]);
+  }, [limit, searchQuery]);
 
   return (
     <section className="py-16 md:py-24 bg-secondary/30">
