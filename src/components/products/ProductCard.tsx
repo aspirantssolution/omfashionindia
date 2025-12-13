@@ -140,11 +140,16 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </Badge>
           )}
 
+          {/* Primary Image - only fade if there's a secondary image */}
           <img
             src={primaryImage?.url || fallbackProductImage}
             alt={primaryImage?.altText || node.title}
-            className="absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 group-hover:opacity-0"
+            className={cn(
+              "absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500",
+              secondaryImage && "group-hover:opacity-0"
+            )}
           />
+          {/* Secondary Image - only shown on hover if exists */}
           {secondaryImage && (
             <img
               src={secondaryImage.url}
