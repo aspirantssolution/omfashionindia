@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { User, Menu, Package, LogOut, Shield, ChevronRight } from "lucide-react";
+import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -79,7 +79,7 @@ const useMegaMenuProducts = () => {
   useEffect(() => {
     const loadProducts = async () => {
       try {
-        const fetchedProducts = await fetchProducts(30);
+        const fetchedProducts = await fetchProducts(50);
         setProducts(fetchedProducts);
       } catch (error) {
         console.error("Error fetching mega menu products:", error);
@@ -91,15 +91,34 @@ const useMegaMenuProducts = () => {
   }, []);
 
   const getProductImage = (searchTerms: string): string | null => {
+    if (products.length === 0) return null;
+    
     const terms = searchTerms.toLowerCase().split(' ');
-    const matchedProduct = products.find(p => {
+    
+    // First try exact match
+    let matchedProduct = products.find(p => {
       const title = p.node.title.toLowerCase();
-      const description = p.node.description?.toLowerCase() || "";
-      return terms.some(term => 
-        title.includes(term) || 
-        description.includes(term)
-      );
+      return terms.some(term => title.includes(term));
     });
+    
+    // If no match, try description and tags
+    if (!matchedProduct) {
+      matchedProduct = products.find(p => {
+        const description = p.node.description?.toLowerCase() || "";
+        const tags = p.node.tags?.map(t => t.toLowerCase()) || [];
+        return terms.some(term => 
+          description.includes(term) || 
+          tags.some(tag => tag.includes(term))
+        );
+      });
+    }
+    
+    // If still no match, return a random product image as fallback
+    if (!matchedProduct && products.length > 0) {
+      const randomIndex = Math.floor(Math.random() * Math.min(products.length, 10));
+      matchedProduct = products[randomIndex];
+    }
+    
     return matchedProduct?.node.images?.edges?.[0]?.node?.url || null;
   };
 
@@ -162,10 +181,9 @@ const MegaMenuDropdown = ({
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 via-accent/10 to-primary/5">
-                      <span className="text-2xl font-serif font-bold text-primary/40">
-                        {item.name.charAt(0)}
-                      </span>
+                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/15 via-accent/10 to-secondary/20">
+                      <Shirt className="w-6 h-6 text-primary/30 mb-1" />
+                      <span className="text-[9px] text-muted-foreground/50">View</span>
                     </div>
                   )}
                 </div>
