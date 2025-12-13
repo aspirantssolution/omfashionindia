@@ -73,11 +73,9 @@ export const Header = () => {
           <MegaNav />
 
           {/* Actions */}
-          <div className="flex items-center gap-2 md:gap-4">
-            <div className="hidden md:block">
-              <SearchDialog />
-            </div>
-            <Button variant="ghost" size="icon" className="hidden md:flex">
+          <div className="flex items-center gap-1 md:gap-4">
+            <SearchDialog />
+            <Button variant="ghost" size="icon" className="h-11 w-11 md:h-10 md:w-10">
               <User className="h-5 w-5" />
             </Button>
             <CartDrawer />

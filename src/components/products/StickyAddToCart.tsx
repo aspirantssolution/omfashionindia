@@ -57,12 +57,12 @@ export const StickyAddToCart = ({
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border shadow-lg
-                    transform transition-transform duration-300 animate-slide-up">
-      <div className="container-wide py-3">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+                    transform transition-transform duration-300 animate-slide-up pb-safe">
+      <div className="container-wide py-3 px-3 md:px-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             {primaryImage && (
-              <div className="w-12 h-12 rounded overflow-hidden bg-secondary/30 hidden sm:block">
+              <div className="w-11 h-11 md:w-12 md:h-12 rounded overflow-hidden bg-secondary/30 flex-shrink-0">
                 <img 
                   src={primaryImage.url} 
                   alt={product.title}
@@ -70,10 +70,10 @@ export const StickyAddToCart = ({
                 />
               </div>
             )}
-            <div>
+            <div className="min-w-0">
               <h4 className="font-medium text-sm line-clamp-1">{product.title}</h4>
               {price && (
-                <p className="text-primary font-semibold">
+                <p className="text-primary font-semibold text-sm md:text-base">
                   {formatPrice(price.amount, price.currencyCode)}
                 </p>
               )}
@@ -82,12 +82,11 @@ export const StickyAddToCart = ({
 
           <Button
             onClick={handleAddToCart}
-            className="btn-gold"
+            className="btn-gold h-11 px-4 md:px-6 flex-shrink-0 touch-manipulation"
             disabled={!variant?.availableForSale}
           >
-            <ShoppingBag className="h-4 w-4 mr-2" />
-            <span className="hidden sm:inline">Add to Bag</span>
-            <span className="sm:hidden">Add</span>
+            <ShoppingBag className="h-4 w-4 md:mr-2" />
+            <span className="hidden md:inline">Add to Bag</span>
           </Button>
         </div>
       </div>

@@ -168,8 +168,8 @@ const ProductDetail = () => {
           {/* Image Gallery */}
           <div className="space-y-4">
             <div 
-              className="relative aspect-[3/4] bg-secondary/30 rounded-lg overflow-hidden cursor-zoom-in"
-              onMouseEnter={() => setImageZoom(true)}
+              className="relative aspect-[3/4] bg-secondary/30 rounded-lg overflow-hidden md:cursor-zoom-in"
+              onMouseEnter={() => window.innerWidth >= 768 && setImageZoom(true)}
               onMouseLeave={() => setImageZoom(false)}
               onMouseMove={handleImageMouseMove}
             >
@@ -251,7 +251,7 @@ const ProductDetail = () => {
                       key={variant.node.id}
                       onClick={() => setSelectedVariant(index)}
                       disabled={!variant.node.availableForSale}
-                      className={`px-4 py-2 text-sm border rounded transition-all ${
+                      className={`min-w-[48px] min-h-[44px] px-4 py-2.5 text-sm border rounded transition-all touch-manipulation active:scale-95 ${
                         selectedVariant === index
                           ? "border-primary bg-primary text-primary-foreground"
                           : variant.node.availableForSale
@@ -271,19 +271,19 @@ const ProductDetail = () => {
             {/* Quantity */}
             <div className="space-y-3">
               <label className="text-sm font-medium">Quantity</label>
-              <div className="flex items-center gap-3 border border-border rounded w-fit">
+              <div className="flex items-center border border-border rounded w-fit">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="p-3 hover:bg-secondary transition-colors"
+                  className="p-3.5 hover:bg-secondary transition-colors touch-manipulation active:bg-secondary"
                 >
-                  <Minus className="h-4 w-4" />
+                  <Minus className="h-5 w-5" />
                 </button>
-                <span className="w-12 text-center font-medium">{quantity}</span>
+                <span className="w-14 text-center font-medium text-lg">{quantity}</span>
                 <button
                   onClick={() => setQuantity(quantity + 1)}
-                  className="p-3 hover:bg-secondary transition-colors"
+                  className="p-3.5 hover:bg-secondary transition-colors touch-manipulation active:bg-secondary"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-5 w-5" />
                 </button>
               </div>
             </div>

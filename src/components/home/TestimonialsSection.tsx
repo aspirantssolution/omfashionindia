@@ -41,11 +41,11 @@ export const TestimonialsSection = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
           {testimonials.map((testimonial, index) => (
-            <ScrollReveal key={testimonial.id} delay={index * 0.15}>
-              <div className="bg-card rounded-lg p-6 md:p-8 relative h-full
-                            hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+            <ScrollReveal key={testimonial.id} delay={index * 0.1}>
+              <div className="bg-card rounded-lg p-5 md:p-8 relative h-full
+                            hover:shadow-lg md:hover:-translate-y-1 transition-all duration-300">
                 <Quote className="absolute top-6 right-6 h-8 w-8 text-primary/20" />
                 
                 {/* Rating */}
