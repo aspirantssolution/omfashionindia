@@ -1,16 +1,15 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useEffect, useState, useMemo } from 'react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ProductCard } from '@/components/products/ProductCard';
-import { ProductFilters } from '@/components/products/ProductFilters';
+import { ProductFilters, FilterState, CollapsibleState, productTypes, colorOptions, sizeOptions } from '@/components/products/ProductFilters';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SlidersHorizontal } from 'lucide-react';
 import { fetchProducts, ShopifyProduct } from '@/lib/shopify';
 
 // Subcategory config with display names and search queries
@@ -48,11 +47,66 @@ const SubcategoryPage = () => {
   const [filteredProducts, setFilteredProducts] = useState<ShopifyProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [sortBy, setSortBy] = useState('newest');
-  const [filterState, setFilterState] = useState<Record<string, string[]>>({});
+  
+  // Filter state
+  const [filterState, setFilterState] = useState<FilterState>({
+    selectedTypes: [],
+    selectedColors: [],
+    selectedSizes: [],
+    selectedOccasions: [],
+    selectedSleeves: [],
+    selectedDiscount: null,
+    priceRange: [0, 50000],
+  });
+
+  const [collapsibleState, setCollapsibleState] = useState<CollapsibleState>({
+    typesOpen: true,
+    colorsOpen: true,
+    sizesOpen: true,
+    occasionsOpen: false,
+    sleevesOpen: false,
+    discountOpen: false,
+    priceOpen: true,
+  });
 
   const config = category && subcategory ? subcategoryConfig[category]?.[subcategory] : null;
   const displayName = config?.name || subcategory || '';
   const categoryDisplayName = category ? category.charAt(0).toUpperCase() + category.slice(1) : '';
+
+  const maxPrice = useMemo(() => {
+    if (products.length === 0) return 50000;
+    return Math.max(...products.map(p => parseFloat(p.node.priceRange.minVariantPrice.amount)));
+  }, [products]);
+
+  const productCounts = useMemo(() => {
+    const typeCounts: Record<string, number> = {};
+    const colorCounts: Record<string, number> = {};
+    const sizeCounts: Record<string, number> = {};
+
+    products.forEach(product => {
+      const title = product.node.title.toLowerCase();
+      productTypes.forEach(type => {
+        if (title.includes(type.toLowerCase())) {
+          typeCounts[type] = (typeCounts[type] || 0) + 1;
+        }
+      });
+
+      colorOptions.forEach(color => {
+        if (title.includes(color.name.toLowerCase())) {
+          colorCounts[color.value] = (colorCounts[color.value] || 0) + 1;
+        }
+      });
+
+      sizeOptions.forEach(size => {
+        const variants = product.node.variants?.edges || [];
+        if (variants.some(v => v.node.title.toUpperCase().includes(size))) {
+          sizeCounts[size] = (sizeCounts[size] || 0) + 1;
+        }
+      });
+    });
+
+    return { typeCounts, colorCounts, sizeCounts };
+  }, [products]);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -98,17 +152,63 @@ const SubcategoryPage = () => {
     setFilteredProducts(result);
   }, [products, sortBy, filterState]);
 
-  const toggleFilter = (category: string, value: string) => {
-    setFilterState(prev => {
-      const current = prev[category] || [];
-      const updated = current.includes(value)
-        ? current.filter(v => v !== value)
-        : [...current, value];
-      return { ...prev, [category]: updated };
-    });
+  // Filter handlers
+  const handleToggleType = (type: string) => {
+    setFilterState(prev => ({
+      ...prev,
+      selectedTypes: prev.selectedTypes.includes(type)
+        ? prev.selectedTypes.filter(t => t !== type)
+        : [...prev.selectedTypes, type]
+    }));
   };
 
-  const clearFilters = () => setFilterState({});
+  const handleToggleColor = (color: string) => {
+    setFilterState(prev => ({
+      ...prev,
+      selectedColors: prev.selectedColors.includes(color)
+        ? prev.selectedColors.filter(c => c !== color)
+        : [...prev.selectedColors, color]
+    }));
+  };
+
+  const handleToggleSize = (size: string) => {
+    setFilterState(prev => ({
+      ...prev,
+      selectedSizes: prev.selectedSizes.includes(size)
+        ? prev.selectedSizes.filter(s => s !== size)
+        : [...prev.selectedSizes, size]
+    }));
+  };
+
+  const handleToggleOccasion = (occasion: string) => {
+    setFilterState(prev => ({
+      ...prev,
+      selectedOccasions: prev.selectedOccasions.includes(occasion)
+        ? prev.selectedOccasions.filter(o => o !== occasion)
+        : [...prev.selectedOccasions, occasion]
+    }));
+  };
+
+  const handleToggleSleeve = (sleeve: string) => {
+    setFilterState(prev => ({
+      ...prev,
+      selectedSleeves: prev.selectedSleeves.includes(sleeve)
+        ? prev.selectedSleeves.filter(s => s !== sleeve)
+        : [...prev.selectedSleeves, sleeve]
+    }));
+  };
+
+  const handleSetDiscount = (value: number | null) => {
+    setFilterState(prev => ({ ...prev, selectedDiscount: value }));
+  };
+
+  const handleSetPriceRange = (value: [number, number]) => {
+    setFilterState(prev => ({ ...prev, priceRange: value }));
+  };
+
+  const handleSetCollapsibleState = (key: keyof CollapsibleState, value: boolean) => {
+    setCollapsibleState(prev => ({ ...prev, [key]: value }));
+  };
 
   if (!config) {
     return (
@@ -125,6 +225,21 @@ const SubcategoryPage = () => {
       </div>
     );
   }
+
+  const filterProps = {
+    filterState,
+    onToggleType: handleToggleType,
+    onToggleColor: handleToggleColor,
+    onToggleSize: handleToggleSize,
+    onToggleOccasion: handleToggleOccasion,
+    onToggleSleeve: handleToggleSleeve,
+    onSetDiscount: handleSetDiscount,
+    onSetPriceRange: handleSetPriceRange,
+    maxPrice,
+    collapsibleState,
+    onSetCollapsibleState: handleSetCollapsibleState,
+    productCounts,
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -175,11 +290,7 @@ const SubcategoryPage = () => {
                     <SheetTitle>Filters</SheetTitle>
                   </SheetHeader>
                   <div className="mt-6">
-                    <ProductFilters
-                      filterState={filterState}
-                      toggleFilter={toggleFilter}
-                      clearFilters={clearFilters}
-                    />
+                    <ProductFilters {...filterProps} />
                   </div>
                 </SheetContent>
               </Sheet>
@@ -205,11 +316,7 @@ const SubcategoryPage = () => {
           <div className="flex gap-8">
             {/* Desktop Filters */}
             <aside className="hidden lg:block w-64 flex-shrink-0">
-              <ProductFilters
-                filterState={filterState}
-                toggleFilter={toggleFilter}
-                clearFilters={clearFilters}
-              />
+              <ProductFilters {...filterProps} />
             </aside>
 
             {/* Products Grid */}
@@ -230,9 +337,6 @@ const SubcategoryPage = () => {
                   <p className="text-muted-foreground mb-4">
                     Try adjusting your filters or check back later.
                   </p>
-                  <Button onClick={clearFilters} variant="outline">
-                    Clear Filters
-                  </Button>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
