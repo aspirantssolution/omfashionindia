@@ -8,8 +8,8 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
-import { Sparkles, Crown, PartyPopper, ShoppingBag, Heart, Star, Package } from "lucide-react";
-import { useMegaNavData } from "@/hooks/useMegaNavData";
+import { Sparkles, Crown, PartyPopper, ShoppingBag, Heart, Star } from "lucide-react";
+import { useMegaNavData, CategoryItem } from "@/hooks/useMegaNavData";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Import fallback images for wedding/festive sections
@@ -24,7 +24,7 @@ const getCategoryIcon = (handle: string) => {
   if (lowerHandle.includes('sangeet') || lowerHandle.includes('holi') || lowerHandle.includes('party')) return PartyPopper;
   if (lowerHandle.includes('guest') || lowerHandle.includes('heart')) return Heart;
   if (lowerHandle.includes('eid') || lowerHandle.includes('star')) return Star;
-  return Sparkles;
+  return Sparkles; // Default icon
 };
 
 // Skeleton components for loading states
@@ -51,7 +51,41 @@ const CategoryItemSkeleton = () => (
   </li>
 );
 
+const ListItem = ({
+  className,
+  title,
+  children,
+  href,
+  ...props
+}: {
+  className?: string;
+  title: string;
+  children: React.ReactNode;
+  href: string;
+}) => {
+  return (
+    <li>
+      <NavigationMenuLink asChild>
+        <Link
+          to={href}
+          className={cn(
+            "block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent/10 hover:text-accent-foreground focus:bg-accent/10 focus:text-accent-foreground",
+            className
+          )}
+          {...props}
+        >
+          <div className="text-sm font-medium leading-none">{title}</div>
+          <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
+            {children}
+          </p>
+        </Link>
+      </NavigationMenuLink>
+    </li>
+  );
+};
+
 export const MegaNav = () => {
+  // Fetch dynamic data from Shopify with fallbacks
   const { 
     collections, 
     featuredProducts, 
@@ -65,11 +99,11 @@ export const MegaNav = () => {
   return (
     <NavigationMenu className="hidden lg:flex">
       <NavigationMenuList className="gap-1">
-        {/* Fresh Arrivals */}
+        {/* Fresh Arrivals - Simple Link */}
         <NavigationMenuItem>
           <Link
             to="/"
-            className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground"
+            className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground focus:bg-accent/10 focus:text-accent-foreground focus:outline-none"
           >
             Fresh Arrivals
           </Link>
@@ -81,7 +115,7 @@ export const MegaNav = () => {
             Collections
           </NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="grid w-[800px] grid-cols-5 gap-4 p-6 bg-background border border-border shadow-lg">
+            <div className="grid w-[800px] grid-cols-5 gap-4 p-6 bg-background">
               {/* Collections Grid */}
               <div className="col-span-3">
                 <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -178,7 +212,8 @@ export const MegaNav = () => {
             Wedding
           </NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="grid w-[600px] grid-cols-2 gap-6 p-6 bg-background border border-border shadow-lg">
+            <div className="grid w-[600px] grid-cols-2 gap-6 p-6 bg-background">
+              {/* Categories */}
               <div>
                 <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   Wedding Categories
@@ -212,7 +247,11 @@ export const MegaNav = () => {
                 </ul>
               </div>
 
-              <Link to="/wedding" className="group relative overflow-hidden rounded-xl">
+              {/* Featured Image */}
+              <Link
+                to="/wedding"
+                className="group relative overflow-hidden rounded-xl"
+              >
                 <img
                   src={weddingFeaturedImage.url || maroonSilkSuit}
                   alt="Wedding Collection"
@@ -236,7 +275,8 @@ export const MegaNav = () => {
             Festive
           </NavigationMenuTrigger>
           <NavigationMenuContent>
-            <div className="grid w-[600px] grid-cols-2 gap-6 p-6 bg-background border border-border shadow-lg">
+            <div className="grid w-[600px] grid-cols-2 gap-6 p-6 bg-background">
+              {/* Categories */}
               <div>
                 <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   Festive Categories
@@ -258,8 +298,8 @@ export const MegaNav = () => {
                             to={category.href}
                             className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-accent/10"
                           >
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                              <IconComponent className="h-5 w-5 text-primary" />
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-rose/20">
+                              <IconComponent className="h-5 w-5 text-[hsl(var(--brand-rose))]" />
                             </div>
                             <span className="text-sm font-medium">{category.title}</span>
                           </Link>
@@ -270,7 +310,11 @@ export const MegaNav = () => {
                 </ul>
               </div>
 
-              <Link to="/festive" className="group relative overflow-hidden rounded-xl">
+              {/* Featured Image */}
+              <Link
+                to="/festive"
+                className="group relative overflow-hidden rounded-xl"
+              >
                 <img
                   src={festiveFeaturedImage.url || greenBandhani}
                   alt="Festive Collection"
@@ -288,21 +332,21 @@ export const MegaNav = () => {
           </NavigationMenuContent>
         </NavigationMenuItem>
 
-        {/* Lookbook */}
+        {/* Lookbook - Simple Link */}
         <NavigationMenuItem>
           <Link
             to="/lookbook"
-            className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground"
+            className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground focus:bg-accent/10 focus:text-accent-foreground focus:outline-none"
           >
             Lookbook
           </Link>
         </NavigationMenuItem>
 
-        {/* Sale with Badge */}
+        {/* Sale - Simple Link with Badge */}
         <NavigationMenuItem>
           <Link
             to="/sale"
-            className="group inline-flex h-10 w-max items-center justify-center gap-2 rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground"
+            className="group inline-flex h-10 w-max items-center justify-center gap-2 rounded-md bg-background px-4 py-2 text-sm font-medium uppercase tracking-wider transition-colors hover:bg-accent/10 hover:text-accent-foreground focus:bg-accent/10 focus:text-accent-foreground focus:outline-none"
           >
             Sale
             <span className="rounded bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-destructive-foreground animate-pulse">
