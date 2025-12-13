@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import weddingHeader from "@/assets/headers/wedding-header.png";
 
 const subcategories = [
   { name: "Lehengas", slug: "lehengas", description: "Bridal & Wedding Lehengas" },
@@ -16,6 +17,7 @@ const Wedding = () => {
       subcategories={subcategories}
       searchQuery="wedding OR bridal OR lehenga OR reception"
       categoryParam="wedding"
+      headerImage={weddingHeader}
     />
   );
 };

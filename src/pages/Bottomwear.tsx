@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import bottomwearHeader from "@/assets/headers/bottomwear-header.png";
 
 const subcategories = [
   { name: "Palazzo & Culottes", slug: "palazzo", description: "Flowing & Comfortable" },
@@ -12,10 +13,11 @@ const Bottomwear = () => {
   return (
     <CategoryPageLayout
       title="Bottomwear"
-      description="Complete your ethnic look with our curated collection of bottomwear"
+      description="Discover your perfect fit with our collection of ethnic bottoms"
       subcategories={subcategories}
       searchQuery="palazzo OR pant OR trouser OR salwar OR churidar OR skirt OR sharara"
       categoryParam="bottomwear"
+      headerImage={bottomwearHeader}
     />
   );
 };

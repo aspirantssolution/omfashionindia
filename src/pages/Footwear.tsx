@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import footwearHeader from "@/assets/headers/footwear-header.png";
 
 const subcategories = [
   { name: "Heels", slug: "heels", description: "Elegant Heels" },
@@ -15,6 +16,7 @@ const Footwear = () => {
       subcategories={subcategories}
       searchQuery="heels OR flats OR wedges OR juttis OR footwear OR sandal"
       categoryParam="footwear"
+      headerImage={footwearHeader}
     />
   );
 };

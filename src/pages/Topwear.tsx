@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import topwearHeader from "@/assets/headers/topwear-header.png";
 
 const subcategories = [
   { name: "Kurtas", slug: "kurtas", description: "Straight, A-Line, Flared & more" },
@@ -16,6 +17,7 @@ const Topwear = () => {
       subcategories={subcategories}
       searchQuery="topwear OR kurta OR top OR shirt"
       categoryParam="topwear"
+      headerImage={topwearHeader}
     />
   );
 };
