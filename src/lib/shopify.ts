@@ -284,7 +284,7 @@ export interface CartItem {
 }
 
 export async function createStorefrontCheckout(items: CartItem[]): Promise<string> {
-  const lines = items.map(item => ({
+  const lines = items.map((item) => ({
     quantity: item.quantity,
     merchandiseId: item.variantId,
   }));
@@ -294,28 +294,28 @@ export async function createStorefrontCheckout(items: CartItem[]): Promise<strin
   });
 
   if (!cartData) {
-    throw new Error('Failed to create cart');
+    throw new Error("Failed to create cart");
   }
 
   if (cartData.data.cartCreate.userErrors.length > 0) {
-    throw new Error(`Cart creation failed: ${cartData.data.cartCreate.userErrors.map((e: { message: string }) => e.message).join(', ')}`);
+    throw new Error(
+      `Cart creation failed: ${cartData.data.cartCreate.userErrors
+        .map((e: { message: string }) => e.message)
+        .join(", ")}`
+    );
   }
 
   const cart = cartData.data.cartCreate.cart;
-  
+
   if (!cart.checkoutUrl) {
-    throw new Error('No checkout URL returned from Shopify');
+    throw new Error("No checkout URL returned from Shopify");
   }
 
-  // Parse the checkout URL and ensure it uses the Shopify permanent domain
-  // The API returns custom domain URLs which may not have checkout configured
+  // Use the Shopify-provided checkoutUrl and only ensure the channel param is present
   const url = new URL(cart.checkoutUrl);
-  
-  // Always force the myshopify.com domain for checkout
-  url.hostname = SHOPIFY_STORE_PERMANENT_DOMAIN;
-  
-  // Add channel parameter for proper checkout access
-  url.searchParams.set("channel", "online_store");
+  if (!url.searchParams.has("channel")) {
+    url.searchParams.set("channel", "online_store");
+  }
 
   const finalUrl = url.toString();
   console.log("[Shopify] Checkout URL:", finalUrl);
