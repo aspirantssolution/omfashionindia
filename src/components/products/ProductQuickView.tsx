@@ -158,29 +158,32 @@ export const ProductQuickView = ({ product, open, onOpenChange }: ProductQuickVi
                 </p>
               )}
 
-              {/* Variants */}
+              {/* Variants - Aurelia Style */}
               {variants.length > 1 && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Select Size</label>
+                <div className="space-y-3">
+                  <label className="text-sm font-semibold uppercase tracking-wide">Select Size</label>
                   <div className="flex flex-wrap gap-2">
-                    {variants.map((variant, index) => (
-                      <button
-                        key={variant.node.id}
-                        onClick={() => setSelectedVariant(index)}
-                        disabled={!variant.node.availableForSale}
-                        className={`px-4 py-2 text-sm border rounded transition-all ${
-                          selectedVariant === index
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : variant.node.availableForSale
-                            ? "border-border hover:border-primary"
-                            : "border-border text-muted-foreground line-through opacity-50 cursor-not-allowed"
-                        }`}
-                      >
-                        {variant.node.title === "Default Title"
-                          ? "One Size"
-                          : variant.node.selectedOptions.map((o) => o.value).join(" / ")}
-                      </button>
-                    ))}
+                    {variants.map((variant, index) => {
+                      const sizeLabel = variant.node.title === "Default Title"
+                        ? "One Size"
+                        : variant.node.selectedOptions.map((o) => o.value).join(" / ");
+                      return (
+                        <button
+                          key={variant.node.id}
+                          onClick={() => setSelectedVariant(index)}
+                          disabled={!variant.node.availableForSale}
+                          className={`min-w-[44px] min-h-[44px] px-4 py-2.5 text-sm font-medium border-2 transition-all touch-manipulation active:scale-95 ${
+                            selectedVariant === index
+                              ? "border-foreground bg-foreground text-background"
+                              : variant.node.availableForSale
+                              ? "border-border hover:border-foreground bg-background"
+                              : "border-border/50 text-muted-foreground line-through opacity-50 cursor-not-allowed bg-muted/30"
+                          }`}
+                        >
+                          {sizeLabel}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
