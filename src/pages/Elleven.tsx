@@ -1,4 +1,5 @@
 import { CategoryPageLayout } from "@/components/products/CategoryPageLayout";
+import ellevenHeader from "@/assets/headers/elleven-header.png";
 
 const subcategories = [
   { name: "Contemporary", slug: "contemporary", description: "Modern Fusion Styles" },
@@ -15,6 +16,7 @@ const Elleven = () => {
       subcategories={subcategories}
       searchQuery="elleven OR contemporary OR fusion OR indo-western"
       categoryParam="elleven"
+      headerImage={ellevenHeader}
     />
   );
 };
