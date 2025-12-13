@@ -90,12 +90,12 @@ const useMegaMenuProducts = () => {
     loadProducts();
   }, []);
 
-  const getProductImage = (searchTerms: string): string | null => {
+  const getProductImage = (searchTerms: string, categoryType?: string): string | null => {
     if (products.length === 0) return null;
     
     const terms = searchTerms.toLowerCase().split(' ');
     
-    // First try exact match
+    // First try exact match in title
     let matchedProduct = products.find(p => {
       const title = p.node.title.toLowerCase();
       return terms.some(term => title.includes(term));
@@ -113,12 +113,8 @@ const useMegaMenuProducts = () => {
       });
     }
     
-    // If still no match, return a random product image as fallback
-    if (!matchedProduct && products.length > 0) {
-      const randomIndex = Math.floor(Math.random() * Math.min(products.length, 10));
-      matchedProduct = products[randomIndex];
-    }
-    
+    // DO NOT fall back to random products - only show matching images
+    // This prevents showing kurtas in footwear menu
     return matchedProduct?.node.images?.edges?.[0]?.node?.url || null;
   };
 
