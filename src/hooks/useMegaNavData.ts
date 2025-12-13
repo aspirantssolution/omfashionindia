@@ -11,25 +11,25 @@ import blueKurtaSet from "@/assets/products/blue-kurta-set.jpg";
 const DEFAULT_COLLECTIONS = [
   {
     title: "Kurta Sets",
-    href: "/collections?category=kurta-sets",
+    href: "/topwear",
     description: "Elegant everyday ensembles",
     image: blueKurtaSet,
   },
   {
     title: "Anarkalis",
-    href: "/collections?category=anarkalis",
+    href: "/collections?type=anarkali",
     description: "Flowing grace for special moments",
     image: pinkAnarkali,
   },
   {
     title: "Silk Suits",
-    href: "/collections?category=silk-suits",
+    href: "/collections?type=silk",
     description: "Premium silk craftsmanship",
     image: maroonSilkSuit,
   },
   {
     title: "Bandhani",
-    href: "/collections?category=bandhani",
+    href: "/drapewear",
     description: "Traditional tie-dye artistry",
     image: greenBandhani,
   },
@@ -55,18 +55,18 @@ const DEFAULT_FEATURED_PRODUCTS = [
 
 // Default fallback wedding categories
 const DEFAULT_WEDDING_CATEGORIES = [
-  { title: "Bridal Lehengas", href: "/wedding?category=bridal", handle: "bridal" },
-  { title: "Reception Wear", href: "/wedding?category=reception", handle: "reception" },
-  { title: "Sangeet Collection", href: "/wedding?category=sangeet", handle: "sangeet" },
-  { title: "Guest Attire", href: "/wedding?category=guest", handle: "guest" },
+  { title: "Bridal Lehengas", href: "/collections?type=lehenga&occasion=bridal", handle: "bridal" },
+  { title: "Reception Wear", href: "/collections?type=gown&occasion=reception", handle: "reception" },
+  { title: "Sangeet Collection", href: "/collections?type=sharara&occasion=sangeet", handle: "sangeet" },
+  { title: "Guest Attire", href: "/collections?occasion=wedding", handle: "guest" },
 ];
 
 // Default fallback festive categories
 const DEFAULT_FESTIVE_CATEGORIES = [
-  { title: "Diwali Special", href: "/festive?category=diwali", handle: "diwali" },
-  { title: "Eid Collection", href: "/festive?category=eid", handle: "eid" },
-  { title: "Holi Celebration", href: "/festive?category=holi", handle: "holi" },
-  { title: "Navratri Looks", href: "/festive?category=navratri", handle: "navratri" },
+  { title: "Diwali Special", href: "/collections?occasion=festive&tag=diwali", handle: "diwali" },
+  { title: "Eid Collection", href: "/collections?occasion=festive&tag=eid", handle: "eid" },
+  { title: "Holi Celebration", href: "/collections?occasion=festive&tag=holi", handle: "holi" },
+  { title: "Navratri Looks", href: "/collections?occasion=festive&tag=navratri", handle: "navratri" },
 ];
 
 // Default featured images for wedding/festive sections
@@ -198,12 +198,22 @@ export function useMegaNavData() {
                      edge.node.image?.url;
             })
             .slice(0, 4)
-            .map((edge: any) => ({
-              title: edge.node.title,
-              href: `/collections?category=${edge.node.handle}`,
-              description: edge.node.description || `Explore our ${edge.node.title} collection`,
-              image: edge.node.image.url,
-            }));
+            .map((edge: any) => {
+              const handle = edge.node.handle.toLowerCase();
+              // Map to proper category pages
+              let href = `/collections?type=${edge.node.handle}`;
+              if (handle.includes('kurta')) href = '/topwear';
+              else if (handle.includes('bottom') || handle.includes('pant') || handle.includes('palazzo')) href = '/bottomwear';
+              else if (handle.includes('saree') || handle.includes('dupatta') || handle.includes('drape')) href = '/drapewear';
+              else if (handle.includes('shoe') || handle.includes('foot') || handle.includes('jutti')) href = '/footwear';
+              
+              return {
+                title: edge.node.title,
+                href,
+                description: edge.node.description || `Explore our ${edge.node.title} collection`,
+                image: edge.node.image.url,
+              };
+            });
 
           if (mainCollections.length > 0) {
             setCollections(mainCollections);
@@ -222,7 +232,7 @@ export function useMegaNavData() {
             .slice(0, 4)
             .map((edge: any) => ({
               title: edge.node.title,
-              href: `/wedding?category=${edge.node.handle}`,
+              href: `/collections?type=${edge.node.handle}&occasion=wedding`,
               handle: edge.node.handle,
               image: edge.node.image?.url,
             }));
@@ -258,7 +268,7 @@ export function useMegaNavData() {
             .slice(0, 4)
             .map((edge: any) => ({
               title: edge.node.title,
-              href: `/festive?category=${edge.node.handle}`,
+              href: `/collections?occasion=festive&tag=${edge.node.handle}`,
               handle: edge.node.handle,
               image: edge.node.image?.url,
             }));
