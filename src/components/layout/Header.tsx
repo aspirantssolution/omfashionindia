@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { User, Menu, Package, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { User, Menu, Package } from "lucide-react";
+import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
 import { Button } from "@/components/ui/button";
@@ -16,36 +16,38 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
+import { Skeleton } from "@/components/ui/skeleton";
 import omLogo from "@/assets/logo/om-logo.jpg";
 
-// Category data with images
+// Category data with search queries
 const topwearItems = [
-  { name: "Kurtas", href: "/collections?category=topwear&type=kurtas" },
-  { name: "Kurta Sets", href: "/collections?category=topwear&type=kurta-sets" },
-  { name: "Kurtis", href: "/collections?category=topwear&type=kurtis" },
-  { name: "Tops", href: "/collections?category=topwear&type=tops" },
-  { name: "Jackets & Capes", href: "/collections?category=topwear&type=jackets" },
+  { name: "Kurtas", href: "/collections?category=topwear&type=kurtas", query: "kurta" },
+  { name: "Kurta Sets", href: "/collections?category=topwear&type=kurta-sets", query: "kurta set" },
+  { name: "Kurtis", href: "/collections?category=topwear&type=kurtis", query: "kurti" },
+  { name: "Tops", href: "/collections?category=topwear&type=tops", query: "top" },
+  { name: "Jackets & Capes", href: "/collections?category=topwear&type=jackets", query: "jacket" },
 ];
 
 const bottomwearItems = [
-  { name: "Palazzo & Culottes", href: "/collections?category=bottomwear&type=palazzo" },
-  { name: "Trousers & Pants", href: "/collections?category=bottomwear&type=trousers" },
-  { name: "Churidars & Salwars", href: "/collections?category=bottomwear&type=churidars" },
-  { name: "Skirts", href: "/collections?category=bottomwear&type=skirts" },
-  { name: "Sharara", href: "/collections?category=bottomwear&type=sharara" },
+  { name: "Palazzo & Culottes", href: "/collections?category=bottomwear&type=palazzo", query: "palazzo" },
+  { name: "Trousers & Pants", href: "/collections?category=bottomwear&type=trousers", query: "trouser pant" },
+  { name: "Churidars & Salwars", href: "/collections?category=bottomwear&type=churidars", query: "churidar salwar" },
+  { name: "Skirts", href: "/collections?category=bottomwear&type=skirts", query: "skirt" },
+  { name: "Sharara", href: "/collections?category=bottomwear&type=sharara", query: "sharara" },
 ];
 
 const drapewearItems = [
-  { name: "Dupatta", href: "/collections?category=drapewear&type=dupatta" },
-  { name: "Shawl & Stole", href: "/collections?category=drapewear&type=shawl" },
-  { name: "Sarees", href: "/collections?category=drapewear&type=sarees" },
+  { name: "Dupatta", href: "/collections?category=drapewear&type=dupatta", query: "dupatta" },
+  { name: "Shawl & Stole", href: "/collections?category=drapewear&type=shawl", query: "shawl stole" },
+  { name: "Sarees", href: "/collections?category=drapewear&type=sarees", query: "saree" },
 ];
 
 const footwearItems = [
-  { name: "Heels", href: "/collections?category=footwear&type=heels" },
-  { name: "Flats", href: "/collections?category=footwear&type=flats" },
-  { name: "Wedges", href: "/collections?category=footwear&type=wedges" },
-  { name: "Juttis", href: "/collections?category=footwear&type=juttis" },
+  { name: "Heels", href: "/collections?category=footwear&type=heels", query: "heels" },
+  { name: "Flats", href: "/collections?category=footwear&type=flats", query: "flats" },
+  { name: "Wedges", href: "/collections?category=footwear&type=wedges", query: "wedges" },
+  { name: "Juttis", href: "/collections?category=footwear&type=juttis", query: "jutti" },
 ];
 
 const mobileNavLinks = [
@@ -61,22 +63,63 @@ const mobileNavLinks = [
   { name: "Manage Order", href: "/orders" },
 ];
 
-// Mega Menu Component
+// Hook to fetch mega menu products
+const useMegaMenuProducts = () => {
+  const [products, setProducts] = useState<ShopifyProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const fetchedProducts = await fetchProducts(20);
+        setProducts(fetchedProducts);
+      } catch (error) {
+        console.error("Error fetching mega menu products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProducts();
+  }, []);
+
+  const getProductImage = (searchTerms: string): string | null => {
+    const terms = searchTerms.toLowerCase().split(' ');
+    const matchedProduct = products.find(p => {
+      const title = p.node.title.toLowerCase();
+      const description = p.node.description?.toLowerCase() || "";
+      const tags = p.node.tags?.join(' ').toLowerCase() || "";
+      return terms.some(term => 
+        title.includes(term) || 
+        description.includes(term) || 
+        tags.includes(term)
+      );
+    });
+    return matchedProduct?.node.images?.edges?.[0]?.node?.url || null;
+  };
+
+  return { products, loading, getProductImage };
+};
+
+// Mega Menu Component with real images
 const MegaMenuDropdown = ({ 
   label, 
   items, 
-  href 
+  href,
+  getProductImage,
+  loading,
 }: { 
   label: string; 
-  items: { name: string; href: string }[]; 
+  items: { name: string; href: string; query: string }[]; 
   href: string;
+  getProductImage: (query: string) => string | null;
+  loading: boolean;
 }) => (
   <NavigationMenuItem>
     <NavigationMenuTrigger className="h-auto px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 hover:text-primary bg-transparent hover:bg-transparent data-[state=open]:bg-transparent">
       {label}
     </NavigationMenuTrigger>
     <NavigationMenuContent>
-      <div className="w-[500px] p-6 bg-background border border-border shadow-lg">
+      <div className="w-[520px] p-6 bg-background border border-border shadow-lg">
         <div className="mb-4">
           <Link 
             to={href} 
@@ -86,22 +129,37 @@ const MegaMenuDropdown = ({
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {items.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className="group flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors"
-            >
-              <div className="w-16 h-16 rounded-md bg-gradient-to-br from-primary/20 to-secondary flex items-center justify-center flex-shrink-0 overflow-hidden">
-                <span className="text-xl font-display text-primary/60">{item.name.charAt(0)}</span>
-              </div>
-              <div>
-                <h4 className="text-sm font-medium group-hover:text-primary transition-colors">
-                  {item.name}
-                </h4>
-              </div>
-            </Link>
-          ))}
+          {items.map((item) => {
+            const imageUrl = getProductImage(item.query);
+            return (
+              <Link
+                key={item.name}
+                to={item.href}
+                className="group flex items-center gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors"
+              >
+                <div className="w-16 h-16 rounded-md overflow-hidden flex-shrink-0 bg-secondary/30">
+                  {loading ? (
+                    <Skeleton className="w-full h-full" />
+                  ) : imageUrl ? (
+                    <img 
+                      src={imageUrl} 
+                      alt={item.name}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary">
+                      <span className="text-xl font-display text-primary/60">{item.name.charAt(0)}</span>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <h4 className="text-sm font-medium group-hover:text-primary transition-colors">
+                    {item.name}
+                  </h4>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </NavigationMenuContent>
@@ -110,6 +168,7 @@ const MegaMenuDropdown = ({
 
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { loading, getProductImage } = useMegaMenuProducts();
 
   return (
     <header className="sticky top-0 z-50 bg-background border-b border-border shadow-sm">
@@ -186,10 +245,34 @@ export const Header = () => {
                 </Link>
               </NavigationMenuItem>
               
-              <MegaMenuDropdown label="Topwear" items={topwearItems} href="/topwear" />
-              <MegaMenuDropdown label="Bottomwear" items={bottomwearItems} href="/bottomwear" />
-              <MegaMenuDropdown label="Drapewear" items={drapewearItems} href="/drapewear" />
-              <MegaMenuDropdown label="Footwear" items={footwearItems} href="/footwear" />
+              <MegaMenuDropdown 
+                label="Topwear" 
+                items={topwearItems} 
+                href="/topwear" 
+                getProductImage={getProductImage}
+                loading={loading}
+              />
+              <MegaMenuDropdown 
+                label="Bottomwear" 
+                items={bottomwearItems} 
+                href="/bottomwear" 
+                getProductImage={getProductImage}
+                loading={loading}
+              />
+              <MegaMenuDropdown 
+                label="Drapewear" 
+                items={drapewearItems} 
+                href="/drapewear" 
+                getProductImage={getProductImage}
+                loading={loading}
+              />
+              <MegaMenuDropdown 
+                label="Footwear" 
+                items={footwearItems} 
+                href="/footwear" 
+                getProductImage={getProductImage}
+                loading={loading}
+              />
               
               <NavigationMenuItem>
                 <Link
