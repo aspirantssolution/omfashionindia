@@ -311,11 +311,11 @@ export async function createStorefrontCheckout(items: CartItem[]): Promise<strin
     throw new Error("No checkout URL returned from Shopify");
   }
 
-  // Use the Shopify-provided checkoutUrl and only ensure the channel param is present
+  // IMPORTANT: The custom domain (omfashionindia.com) points to Lovable, not Shopify.
+  // So we MUST replace it with the Shopify permanent domain for checkout to work.
   const url = new URL(cart.checkoutUrl);
-  if (!url.searchParams.has("channel")) {
-    url.searchParams.set("channel", "online_store");
-  }
+  url.hostname = SHOPIFY_STORE_PERMANENT_DOMAIN;
+  url.searchParams.set("channel", "online_store");
 
   const finalUrl = url.toString();
   console.log("[Shopify] Checkout URL:", finalUrl);
