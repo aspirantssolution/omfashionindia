@@ -7,19 +7,17 @@ export const AnnouncementBar = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="bg-amber-500 text-white py-2.5 text-center relative">
-      <div className="container-wide flex items-center justify-center pr-10 md:pr-0">
+    <div className="bg-primary text-primary-foreground py-2 text-center relative">
+      <div className="container-wide flex items-center justify-center pr-8 md:pr-0">
         <span className="text-xs md:text-sm font-medium tracking-wide">
-          <span className="hidden sm:inline">Free Shipping | Easy Returns | </span>
-          <span className="sm:hidden">Free Shipping | </span>
-          COD available on all orders
+          Free Shipping | Easy Returns | COD available on all orders
         </span>
         <button
           onClick={() => setIsVisible(false)}
-          className="absolute right-2 md:right-4 p-2 hover:opacity-70 transition-opacity touch-manipulation"
+          className="absolute right-2 md:right-4 p-1.5 hover:opacity-70 transition-opacity touch-manipulation"
           aria-label="Close announcement"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>

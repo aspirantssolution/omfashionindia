@@ -1,3 +1,4 @@
+import { BrandBar } from "@/components/layout/BrandBar";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -20,6 +21,7 @@ saleEndDate.setHours(23, 59, 59, 999);
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <BrandBar />
       <AnnouncementBar />
       <Header />
       <main>
