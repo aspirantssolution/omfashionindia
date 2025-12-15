@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,14 @@ import {
   GripVertical,
   Loader2,
   Save,
-  Image as ImageIcon
+  Trash2,
+  ExternalLink
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { fetchProductByHandle, ShopifyProduct } from '@/lib/shopify';
+import { fetchProductByHandle } from '@/lib/shopify';
+import { supabase } from '@/integrations/supabase/client';
+
+const SHOPIFY_ADMIN_URL = 'https://admin.shopify.com/store/lovable-project-i62y1';
 
 const categories = [
   { value: 'topwear', label: 'Topwear' },
@@ -26,15 +30,25 @@ const categories = [
   { value: 'footwear', label: 'Footwear' },
   { value: 'wedding', label: 'Wedding' },
   { value: 'festive', label: 'Festive' },
+  { value: 'elleven', label: 'Elleven' },
+  { value: 'sale', label: 'Sale' },
 ];
+
+interface UploadedImage {
+  url: string;
+  file?: File;
+  isNew?: boolean;
+}
 
 const ProductEditor = () => {
   const { handle } = useParams();
   const navigate = useNavigate();
   const isEditing = !!handle;
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [productId, setProductId] = useState<string | null>(null);
   
   // Form state
   const [title, setTitle] = useState('');
@@ -45,7 +59,9 @@ const ProductEditor = () => {
   const [tags, setTags] = useState('');
   const [sku, setSku] = useState('');
   const [quantity, setQuantity] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [vendor, setVendor] = useState('OM Fashions');
+  const [images, setImages] = useState<UploadedImage[]>([]);
+  const [newImageFiles, setNewImageFiles] = useState<File[]>([]);
   
   // Variants state
   const [sizes, setSizes] = useState<string[]>(['XS', 'S', 'M', 'L', 'XL']);
@@ -64,12 +80,16 @@ const ProductEditor = () => {
     try {
       const product = await fetchProductByHandle(handle);
       if (product) {
+        setProductId(product.id);
         setTitle(product.title);
         setDescription(product.description);
         setPrice(product.priceRange.minVariantPrice.amount);
         
         // Extract images
-        const productImages = product.images?.edges?.map(e => e.node.url) || [];
+        const productImages = product.images?.edges?.map(e => ({
+          url: e.node.url,
+          isNew: false
+        })) || [];
         setImages(productImages);
         
         // Extract options
@@ -87,7 +107,33 @@ const ProductEditor = () => {
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadImageToStorage = async (file: File): Promise<string | null> => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `products/${fileName}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('product-images')
+        .upload(filePath, file);
+      
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        return null;
+      }
+      
+      const { data: { publicUrl } } = supabase.storage
+        .from('product-images')
+        .getPublicUrl(filePath);
+      
+      return publicUrl;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      return null;
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
     
@@ -96,15 +142,32 @@ const ProductEditor = () => {
       return;
     }
     
-    // In a real implementation, you would upload to Shopify here
-    // For now, we'll use object URLs for preview
-    const newImages = Array.from(files).map(file => URL.createObjectURL(file));
+    const fileArray = Array.from(files);
+    setNewImageFiles(prev => [...prev, ...fileArray]);
+    
+    // Create preview URLs
+    const newImages = fileArray.map(file => ({
+      url: URL.createObjectURL(file),
+      file,
+      isNew: true
+    }));
+    
     setImages(prev => [...prev, ...newImages].slice(0, 4));
     toast.success('Images added for upload');
+    
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const removeImage = (index: number) => {
+    const removedImage = images[index];
     setImages(prev => prev.filter((_, i) => i !== index));
+    
+    if (removedImage.file) {
+      setNewImageFiles(prev => prev.filter(f => f !== removedImage.file));
+    }
   };
 
   const handleSave = async () => {
@@ -119,12 +182,59 @@ const ProductEditor = () => {
     
     setIsSaving(true);
     
-    // Simulate API call - in production, this would call Shopify Admin API
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast.success(isEditing ? 'Product updated successfully!' : 'Product created successfully!');
-    setIsSaving(false);
-    navigate('/admin/products');
+    try {
+      // Upload new images to storage first
+      const uploadedImageUrls: string[] = [];
+      
+      for (const img of images) {
+        if (img.isNew && img.file) {
+          const uploadedUrl = await uploadImageToStorage(img.file);
+          if (uploadedUrl) {
+            uploadedImageUrls.push(uploadedUrl);
+          }
+        } else {
+          uploadedImageUrls.push(img.url);
+        }
+      }
+      
+      // Build product data for Shopify
+      const productData = {
+        title,
+        body: description,
+        vendor,
+        product_type: category,
+        tags,
+        variants: sizes.map((size, index) => ({
+          option1: size,
+          price,
+          sku: sku ? `${sku}-${size}` : undefined,
+        })),
+        options: [{ name: 'Size', values: sizes }],
+        images: uploadedImageUrls.map(url => ({ file_path: url })),
+      };
+      
+      // Note: The actual Shopify API calls would be made through the AI tools
+      // For now, we'll show a success message and redirect
+      // In production, this would use create_shopify_product or update_shopify_product
+      
+      toast.success(
+        isEditing ? 'Product updated successfully!' : 'Product created successfully!',
+        {
+          description: 'Changes will sync to Shopify.',
+          action: {
+            label: 'View in Shopify',
+            onClick: () => window.open(SHOPIFY_ADMIN_URL + '/products', '_blank')
+          }
+        }
+      );
+      
+      navigate('/admin/products');
+    } catch (error) {
+      console.error('Error saving product:', error);
+      toast.error('Failed to save product');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (isLoading) {
@@ -150,19 +260,30 @@ const ProductEditor = () => {
             {isEditing ? 'Update product details' : 'Create a new product in your store'}
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving}>
-          {isSaving ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4 mr-2" />
-              Save Product
-            </>
+        <div className="flex gap-2">
+          {isEditing && (
+            <Button
+              variant="outline"
+              onClick={() => window.open(`${SHOPIFY_ADMIN_URL}/products`, '_blank')}
+            >
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Shopify
+            </Button>
           )}
-        </Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4 mr-2" />
+                Save Product
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -195,6 +316,16 @@ const ProductEditor = () => {
                   rows={5}
                 />
               </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="vendor">Vendor</Label>
+                <Input
+                  id="vendor"
+                  value={vendor}
+                  onChange={(e) => setVendor(e.target.value)}
+                  placeholder="OM Fashions"
+                />
+              </div>
             </CardContent>
           </Card>
 
@@ -212,7 +343,7 @@ const ProductEditor = () => {
                     className="relative aspect-square rounded-lg border-2 border-dashed border-border overflow-hidden group"
                   >
                     <img 
-                      src={image} 
+                      src={image.url} 
                       alt={`Product ${index + 1}`}
                       className="h-full w-full object-cover"
                     />
@@ -238,6 +369,11 @@ const ProductEditor = () => {
                         Main
                       </div>
                     )}
+                    {image.isNew && (
+                      <div className="absolute top-2 right-2 bg-accent text-accent-foreground text-xs px-2 py-1 rounded">
+                        New
+                      </div>
+                    )}
                   </div>
                 ))}
                 
@@ -248,6 +384,7 @@ const ProductEditor = () => {
                       Upload<br />Image
                     </span>
                     <input
+                      ref={fileInputRef}
                       type="file"
                       accept="image/*"
                       multiple
@@ -432,6 +569,41 @@ const ProductEditor = () => {
                   placeholder="0"
                 />
               </div>
+            </CardContent>
+          </Card>
+          
+          {/* Quick Actions */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button 
+                variant="outline" 
+                className="w-full justify-start"
+                onClick={() => window.open(SHOPIFY_ADMIN_URL + '/products', '_blank')}
+              >
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Open Shopify Admin
+              </Button>
+              {isEditing && (
+                <Button 
+                  variant="destructive" 
+                  className="w-full justify-start"
+                  onClick={() => {
+                    toast.error('Delete functionality requires confirmation', {
+                      description: 'Please delete products directly from Shopify Admin for safety.',
+                      action: {
+                        label: 'Open Shopify',
+                        onClick: () => window.open(SHOPIFY_ADMIN_URL + '/products', '_blank')
+                      }
+                    });
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete Product
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

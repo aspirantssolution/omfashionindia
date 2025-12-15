@@ -15,9 +15,12 @@ import {
   Menu,
   LogOut,
   Store,
-  ChevronRight
+  ChevronRight,
+  ExternalLink
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const SHOPIFY_ADMIN_URL = 'https://admin.shopify.com/store/lovable-project-i62y1';
 
 const sidebarItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/admin' },
@@ -79,6 +82,18 @@ const AdminLayout = () => {
               </Link>
             );
           })}
+          
+          {/* Shopify Admin Link */}
+          <a
+            href={SHOPIFY_ADMIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-muted-foreground hover:text-foreground hover:bg-accent mt-4 border border-dashed border-border"
+          >
+            <Store className="h-5 w-5" />
+            Shopify Admin
+            <ExternalLink className="h-3 w-3 ml-auto" />
+          </a>
         </nav>
       </ScrollArea>
 
