@@ -32,6 +32,16 @@ const categories = [
   { value: 'festive', label: 'Festive' },
   { value: 'elleven', label: 'Elleven' },
   { value: 'sale', label: 'Sale' },
+  { value: 'anarkali-gown', label: 'Anarkali Gown' },
+  { value: 'gown', label: 'Gown' },
+  { value: 'pakistani-suit', label: 'Pakistani Suit' },
+  { value: 'sharara', label: 'Sharara' },
+  { value: 'suit', label: 'Suit' },
+  { value: 'lehenga', label: 'Lehenga' },
+  { value: 'bridal-lehenga', label: 'Bridal Lehenga' },
+  { value: 'coord-set', label: 'Co-ord Set' },
+  { value: 'draped-saree-jacket', label: 'Draped Saree with Jacket' },
+  { value: 'indo-western-saree', label: 'Indo-Western Saree' },
 ];
 
 interface UploadedImage {
