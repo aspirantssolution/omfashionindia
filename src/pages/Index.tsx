@@ -2,20 +2,17 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
-import { CategorySection } from "@/components/home/CategorySection";
+import { ExclusiveDealsSection } from "@/components/home/ExclusiveDealsSection";
+import { ShopByCategorySection } from "@/components/home/ShopByCategorySection";
+import { WatchToBuySection } from "@/components/home/WatchToBuySection";
+import { UnmissablePicksSection } from "@/components/home/UnmissablePicksSection";
+import { FestiveMustHaveSection } from "@/components/home/FestiveMustHaveSection";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { FeaturesSection } from "@/components/home/FeaturesSection";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
-import { TestimonialsSection } from "@/components/home/TestimonialsSection";
-import { CountdownBanner } from "@/components/promo/CountdownBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-
-// Set sale end date to 3 days from now for demo
-const saleEndDate = new Date();
-saleEndDate.setDate(saleEndDate.getDate() + 3);
-saleEndDate.setHours(23, 59, 59, 999);
 
 const Index = () => {
   return (
@@ -23,19 +20,23 @@ const Index = () => {
       <AnnouncementBar />
       <Header />
       <main>
+        {/* Hero Section - Full width banners */}
         <HeroSection />
         
-        {/* Countdown Banner */}
-        <CountdownBanner 
-          endDate={saleEndDate}
-          title="Festive Sale Ends Soon!"
-          subtitle="Up to 50% off on selected ethnic wear"
-          ctaText="Shop Sale"
-          ctaLink="/sale"
-        />
+        {/* Exclusive Deals - Tabs with discount percentages */}
+        <ExclusiveDealsSection />
         
-        <FeaturesSection />
-        <CategorySection />
+        {/* Shop by Category - Visual grid */}
+        <ShopByCategorySection />
+        
+        {/* Watch to Buy - Video/Image showcase */}
+        <WatchToBuySection />
+        
+        {/* Unmissable Picks - Horizontal scroll carousel */}
+        <UnmissablePicksSection />
+        
+        {/* Festive Must Have - Curated festive collection */}
+        <FestiveMustHaveSection />
         
         {/* Fresh Arrivals */}
         <ProductGrid 
@@ -56,7 +57,7 @@ const Index = () => {
           </div>
         </div>
 
-        <TestimonialsSection />
+        <FeaturesSection />
         <NewsletterSection />
       </main>
       <Footer />

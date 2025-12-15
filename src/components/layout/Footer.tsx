@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Facebook, Instagram, MapPin, Phone } from "lucide-react";
-import omLogo from "@/assets/logo/om-logo.jpg";
+import omLogo from "@/assets/logo/om-logo.png";
 
 const footerLinks = {
   shop: [

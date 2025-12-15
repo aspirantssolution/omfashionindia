@@ -26,7 +26,7 @@ import {
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
-import omLogo from "@/assets/logo/om-logo.jpg";
+import omLogo from "@/assets/logo/om-logo.png";
 
 // Category data with proper subcategory routes
 const topwearItems = [
@@ -46,9 +46,22 @@ const bottomwearItems = [
 ];
 
 const drapewearItems = [
+  { name: "Sarees", href: "/drapewear/sarees", query: "saree" },
+  { name: "Draped Saree with Jacket", href: "/drapewear/draped-saree-jacket", query: "draped saree jacket" },
+  { name: "Indo-Western Saree", href: "/drapewear/indo-western-saree", query: "indo western saree" },
   { name: "Dupatta", href: "/drapewear/dupatta", query: "dupatta" },
   { name: "Shawl & Stole", href: "/drapewear/shawl", query: "shawl stole" },
-  { name: "Sarees", href: "/drapewear/sarees", query: "saree" },
+];
+
+const ethnicWearItems = [
+  { name: "Anarkali Gown", href: "/ethnic/anarkali-gown", query: "anarkali gown" },
+  { name: "Gown", href: "/ethnic/gown", query: "gown" },
+  { name: "Pakistani Suit", href: "/ethnic/pakistani-suit", query: "pakistani suit" },
+  { name: "Sharara", href: "/ethnic/sharara", query: "sharara" },
+  { name: "Suit", href: "/ethnic/suit", query: "suit" },
+  { name: "Lehenga", href: "/ethnic/lehenga", query: "lehenga" },
+  { name: "Bridal Lehenga", href: "/ethnic/bridal-lehenga", query: "bridal lehenga" },
+  { name: "Co-ord Set", href: "/ethnic/coord-set", query: "co-ord set" },
 ];
 
 const footwearItems = [
@@ -431,6 +444,13 @@ export const Header = () => {
                 label="Footwear" 
                 items={footwearItems} 
                 href="/footwear" 
+                getProductImage={getProductImage}
+                loading={loading}
+              />
+              <MegaMenuDropdown 
+                label="Ethnic Wear" 
+                items={ethnicWearItems} 
+                href="/collections" 
                 getProductImage={getProductImage}
                 loading={loading}
               />
