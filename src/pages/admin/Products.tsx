@@ -11,6 +11,16 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   Table, 
   TableBody, 
@@ -28,9 +38,11 @@ import {
   Eye,
   Grid3X3,
   List,
-  Package
+  Package,
+  Loader2
 } from 'lucide-react';
 import { fetchProducts, ShopifyProduct } from '@/lib/shopify';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -40,21 +52,25 @@ const Products = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<ShopifyProduct | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const loadProducts = async () => {
+    setIsLoading(true);
+    try {
+      const data = await fetchProducts(100);
+      setProducts(data);
+      setFilteredProducts(data);
+    } catch (error) {
+      console.error('Error loading products:', error);
+      toast.error('Failed to load products');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        const data = await fetchProducts(100);
-        setProducts(data);
-        setFilteredProducts(data);
-      } catch (error) {
-        console.error('Error loading products:', error);
-        toast.error('Failed to load products');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     loadProducts();
   }, []);
 
@@ -69,8 +85,46 @@ const Products = () => {
     }
   }, [searchQuery, products]);
 
-  const handleDelete = (productId: string) => {
-    toast.info('Product deletion requires Shopify Admin API integration');
+  const handleDeleteClick = (product: ShopifyProduct) => {
+    setProductToDelete(product);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!productToDelete) return;
+    
+    setIsDeleting(true);
+    try {
+      // Call edge function to delete from Shopify
+      const { data, error } = await supabase.functions.invoke('shopify-admin', {
+        body: {
+          action: 'delete',
+          productId: productToDelete.node.id,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data?.error) {
+        throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+      }
+
+      toast.success('Product deleted successfully');
+      setDeleteDialogOpen(false);
+      setProductToDelete(null);
+      
+      // Refresh products list
+      await loadProducts();
+    } catch (error) {
+      console.error('Error deleting product:', error);
+      toast.error('Failed to delete product', {
+        description: error instanceof Error ? error.message : 'Unknown error'
+      });
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -245,7 +299,7 @@ const Products = () => {
                           </DropdownMenuItem>
                           <DropdownMenuItem 
                             className="text-destructive"
-                            onClick={() => handleDelete(product.node.id)}
+                            onClick={() => handleDeleteClick(product)}
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete
@@ -298,6 +352,35 @@ const Products = () => {
           ))}
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Product</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{productToDelete?.node.title}"? This will permanently remove the product from both your admin panel and Shopify store. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                'Delete Product'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
