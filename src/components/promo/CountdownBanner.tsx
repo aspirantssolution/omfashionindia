@@ -95,7 +95,7 @@ export const CountdownBanner = ({
   return (
     <section className={`relative overflow-hidden py-8 md:py-12
                         ${isUrgent ? 'bg-gradient-to-r from-destructive via-brand-rose to-destructive' 
-                                  : 'bg-gradient-to-r from-primary via-brand-gold to-primary'}`}>
+                                  : 'bg-gradient-to-r from-primary via-brand-maroon to-primary'}`}>
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-3xl animate-float" />

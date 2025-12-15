@@ -192,7 +192,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 {formatPrice(price.amount, price.currencyCode)}
               </span>
               {isOnSale && discountPercentage > 0 && (
-                <span className="text-xs font-semibold text-green-600">
+                <span className="text-xs font-semibold text-destructive">
                   - {discountPercentage}%
                 </span>
               )}
