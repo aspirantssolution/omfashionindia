@@ -1,1 +1,4 @@
 project_id = "ixfnzfzigljgmzgoncft"
+
+[functions.shopify-admin]
+verify_jwt = false

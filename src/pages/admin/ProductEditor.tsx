@@ -197,30 +197,64 @@ const ProductEditor = () => {
         }
       }
       
-      // Build product data for Shopify
-      const productData = {
+      // Build product data for Shopify Admin API
+      const shopifyProductData: Record<string, unknown> = {
         title,
-        body: description,
+        body_html: description,
         vendor,
         product_type: category,
-        tags,
-        variants: sizes.map((size, index) => ({
-          option1: size,
-          price,
-          sku: sku ? `${sku}-${size}` : undefined,
-        })),
-        options: [{ name: 'Size', values: sizes }],
-        images: uploadedImageUrls.map(url => ({ file_path: url })),
+        tags: tags,
+        variants: sizes.length > 0 
+          ? sizes.map((size) => ({
+              option1: size,
+              price,
+              compare_at_price: compareAtPrice || null,
+              sku: sku ? `${sku}-${size}` : undefined,
+              inventory_management: 'shopify',
+              inventory_quantity: parseInt(quantity) || 0,
+            }))
+          : [{
+              price,
+              compare_at_price: compareAtPrice || null,
+              sku: sku || undefined,
+              inventory_management: 'shopify',
+              inventory_quantity: parseInt(quantity) || 0,
+            }],
       };
-      
-      // Note: The actual Shopify API calls would be made through the AI tools
-      // For now, we'll show a success message and redirect
-      // In production, this would use create_shopify_product or update_shopify_product
-      
+
+      // Add options if sizes exist
+      if (sizes.length > 0) {
+        shopifyProductData.options = [{ name: 'Size', values: sizes }];
+      }
+
+      // Add images if any
+      if (uploadedImageUrls.length > 0) {
+        shopifyProductData.images = uploadedImageUrls.map(url => ({ src: url }));
+      }
+
+      // Call edge function to sync with Shopify
+      const { data, error } = await supabase.functions.invoke('shopify-admin', {
+        body: {
+          action: isEditing ? 'update' : 'create',
+          productId: productId,
+          productData: shopifyProductData,
+        },
+      });
+
+      if (error) {
+        console.error('Shopify sync error:', error);
+        throw new Error(error.message || 'Failed to sync with Shopify');
+      }
+
+      if (data?.error) {
+        console.error('Shopify API error:', data.error);
+        throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+      }
+
       toast.success(
-        isEditing ? 'Product updated successfully!' : 'Product created successfully!',
+        isEditing ? 'Product updated & synced to Shopify!' : 'Product created & synced to Shopify!',
         {
-          description: 'Changes will sync to Shopify.',
+          description: 'Changes are now live in both admin panels.',
           action: {
             label: 'View in Shopify',
             onClick: () => window.open(SHOPIFY_ADMIN_URL + '/products', '_blank')
@@ -231,7 +265,9 @@ const ProductEditor = () => {
       navigate('/admin/products');
     } catch (error) {
       console.error('Error saving product:', error);
-      toast.error('Failed to save product');
+      toast.error('Failed to save product', {
+        description: error instanceof Error ? error.message : 'Unknown error'
+      });
     } finally {
       setIsSaving(false);
     }
