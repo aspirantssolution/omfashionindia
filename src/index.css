@@ -27,8 +27,8 @@
     --muted: 30 15% 93%;
     --muted-foreground: 0 0% 45%;
 
-    /* Gold accent */
-    --accent: 35 70% 45%;
+    /* Red/Maroon accent - Aurelia style */
+    --accent: 350 65% 40%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 50%;
@@ -53,11 +53,11 @@
     --announcement-bg: 350 70% 45%;
     --announcement-text: 0 0% 100%;
 
-    /* Gradients */
-    --gradient-gold: linear-gradient(135deg, hsl(35 70% 45%), hsl(40 60% 55%));
+    /* Gradients - Aurelia red theme */
+    --gradient-primary: linear-gradient(135deg, hsl(350 65% 40%), hsl(350 70% 50%));
     --gradient-warm: linear-gradient(180deg, hsl(0 0% 100%), hsl(30 20% 96%));
     --gradient-hero-overlay: linear-gradient(90deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.1) 100%);
-    --gradient-maroon: linear-gradient(135deg, hsl(350 65% 40%), hsl(350 70% 50%));
+    --gradient-maroon: linear-gradient(135deg, hsl(350 65% 35%), hsl(350 65% 45%));
 
     /* Shadows */
     --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.08);
@@ -147,7 +147,7 @@
 
   .text-gradient-gold {
     @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-gold);
+    background-image: var(--gradient-primary);
   }
 
   .card-product {
