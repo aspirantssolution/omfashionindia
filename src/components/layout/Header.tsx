@@ -380,12 +380,12 @@ export const Header = () => {
             </SheetContent>
           </Sheet>
 
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
+          {/* Logo - Centered on Desktop */}
+          <Link to="/" className="flex items-center lg:absolute lg:left-1/2 lg:-translate-x-1/2">
             <img 
               src={omLogo} 
               alt="Om Fashion" 
-              className="h-10 md:h-12 w-auto object-contain"
+              className="h-12 md:h-14 w-auto object-contain"
             />
           </Link>
 

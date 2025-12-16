@@ -16,7 +16,8 @@ import {
   LogOut,
   Store,
   ChevronRight,
-  ExternalLink
+  ExternalLink,
+  Archive
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -25,6 +26,7 @@ const SHOPIFY_ADMIN_URL = 'https://admin.shopify.com/store/lovable-project-i62y1
 const sidebarItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/admin' },
   { icon: Package, label: 'Products', path: '/admin/products' },
+  { icon: Archive, label: 'Inventory', path: '/admin/inventory' },
   { icon: ShoppingCart, label: 'Orders', path: '/admin/orders' },
   { icon: Users, label: 'Customers', path: '/admin/customers' },
   { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },

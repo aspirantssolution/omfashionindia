@@ -33,6 +33,7 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
 import Products from "./pages/admin/Products";
 import ProductEditor from "./pages/admin/ProductEditor";
+import Inventory from "./pages/admin/Inventory";
 import AdminOrders from "./pages/admin/AdminOrders";
 import Customers from "./pages/admin/Customers";
 import Analytics from "./pages/admin/Analytics";
@@ -83,6 +84,7 @@ const App = () => (
               <Route path="products" element={<Products />} />
               <Route path="products/new" element={<ProductEditor />} />
               <Route path="products/edit/:handle" element={<ProductEditor />} />
+              <Route path="inventory" element={<Inventory />} />
               <Route path="orders" element={<AdminOrders />} />
               <Route path="customers" element={<Customers />} />
               <Route path="analytics" element={<Analytics />} />

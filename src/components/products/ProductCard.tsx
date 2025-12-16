@@ -183,43 +183,35 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {/* Price Display - Aurelia Style */}
           {price && (
             <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-base text-foreground">
+                {formatPrice(price.amount, price.currencyCode)}
+              </span>
               {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
                 <span className="text-sm text-muted-foreground line-through">
                   {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
                 </span>
               )}
-              <span className="font-semibold text-base text-foreground">
-                {formatPrice(price.amount, price.currencyCode)}
-              </span>
-              {isOnSale && discountPercentage > 0 && (
-                <span className="text-xs font-semibold text-destructive">
-                  - {discountPercentage}%
-                </span>
-              )}
             </div>
           )}
 
-          {/* Size Selector + Add to Cart - Only visible on hover (Aurelia Style) */}
+          {/* Size Selector - Always visible like Aurelia */}
           {hasMultipleVariants && (
-            <div 
-              className="space-y-2 max-h-0 opacity-0 group-hover:max-h-40 group-hover:opacity-100 transition-all duration-300 overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Size Options */}
-              <div className="flex flex-wrap gap-1 pt-1">
+            <div onClick={(e) => e.stopPropagation()} className="space-y-2 pt-1">
+              {/* Size Options - Always visible */}
+              <div className="flex flex-wrap gap-1.5">
                 {sizes.map((size) => (
                   <button
                     key={size.index}
                     onClick={(e) => handleSizeClick(size.index, e)}
                     disabled={!size.available}
                     className={cn(
-                      "min-w-[32px] h-7 px-2 text-xs font-medium border transition-all",
+                      "min-w-[36px] h-8 px-2.5 text-xs font-medium border rounded transition-all",
                       "active:scale-95 touch-manipulation",
                       selectedSize === size.index
-                        ? "border-foreground bg-foreground text-background"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : size.available
-                        ? "border-border bg-background text-foreground hover:border-foreground"
-                        : "border-border/50 bg-muted/30 text-muted-foreground line-through cursor-not-allowed opacity-60"
+                        ? "border-border bg-background text-foreground hover:border-primary hover:text-primary"
+                        : "border-border/40 bg-muted/20 text-muted-foreground/50 line-through cursor-not-allowed"
                     )}
                   >
                     {size.label}
@@ -227,14 +219,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 ))}
               </div>
 
-              {/* ADD TO CART Button */}
+              {/* ADD TO CART Button - Always visible */}
               <button
                 onClick={handleAddToCart}
                 className={cn(
-                  "w-full h-10 text-xs font-semibold uppercase tracking-wider border-2 transition-all",
+                  "w-full h-10 text-xs font-semibold uppercase tracking-wider border transition-all rounded",
                   selectedSize !== null
-                    ? "border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                    : "border-muted-foreground/30 text-muted-foreground"
+                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "border-border bg-secondary text-muted-foreground hover:border-primary hover:text-primary"
                 )}
               >
                 Add to Cart
@@ -242,15 +234,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </div>
           )}
 
-          {/* Single variant - show add to cart on hover */}
+          {/* Single variant - Add to cart always visible */}
           {!hasMultipleVariants && (
-            <div 
-              className="max-h-0 opacity-0 group-hover:max-h-20 group-hover:opacity-100 transition-all duration-300 overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={handleAddToCart}
-                className="w-full h-10 text-xs font-semibold uppercase tracking-wider border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all mt-1"
+                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded mt-1"
               >
                 Add to Cart
               </button>
