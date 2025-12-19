@@ -180,16 +180,23 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             {node.title}
           </h3>
           
-          {/* Price Display - Aurelia Style */}
+          {/* Price Display - Reference Style: ~~Original~~ Discounted - XX% (Save - ₹amount) */}
           {price && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-base text-foreground">
-                {formatPrice(price.amount, price.currencyCode)}
-              </span>
-              {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
-                <span className="text-sm text-muted-foreground line-through">
-                  {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
+                  <span className="text-sm text-muted-foreground line-through">
+                    {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                  </span>
+                )}
+                <span className="font-semibold text-base text-foreground">
+                  {formatPrice(price.amount, price.currencyCode)}
                 </span>
+              </div>
+              {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
+                <p className="text-xs text-destructive font-medium">
+                  - {discountPercentage}% (Save - {formatPrice((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)).toString(), price.currencyCode)})
+                </p>
               )}
             </div>
           )}

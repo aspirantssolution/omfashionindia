@@ -95,6 +95,11 @@ const ProductEditor = () => {
         setDescription(product.description);
         setPrice(product.priceRange.minVariantPrice.amount);
         
+        // Load compare at price if exists
+        if (product.compareAtPriceRange?.minVariantPrice?.amount) {
+          setCompareAtPrice(product.compareAtPriceRange.minVariantPrice.amount);
+        }
+        
         // Extract images
         const productImages = product.images?.edges?.map(e => ({
           url: e.node.url,
@@ -446,27 +451,13 @@ const ProductEditor = () => {
           {/* Pricing */}
           <Card>
             <CardHeader>
-              <CardTitle>Pricing</CardTitle>
-              <CardDescription>Set your product pricing</CardDescription>
+              <CardTitle>Pricing & Discount</CardTitle>
+              <CardDescription>Set your product pricing and discount</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="price">Price *</Label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
-                    <Input
-                      id="price"
-                      type="number"
-                      value={price}
-                      onChange={(e) => setPrice(e.target.value)}
-                      placeholder="0.00"
-                      className="pl-8"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="compareAtPrice">Compare at Price</Label>
+                  <Label htmlFor="compareAtPrice">Original Price (MRP) *</Label>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                     <Input
@@ -478,8 +469,39 @@ const ProductEditor = () => {
                       className="pl-8"
                     />
                   </div>
+                  <p className="text-xs text-muted-foreground">This will show as crossed-out price</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price">Sale Price *</Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
+                    <Input
+                      id="price"
+                      type="number"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder="0.00"
+                      className="pl-8"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">Final selling price after discount</p>
                 </div>
               </div>
+              
+              {/* Discount Preview */}
+              {compareAtPrice && price && parseFloat(compareAtPrice) > parseFloat(price) && (
+                <div className="p-3 bg-secondary/50 rounded-lg border">
+                  <p className="text-sm font-medium">Discount Preview:</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-muted-foreground line-through">₹{parseFloat(compareAtPrice).toLocaleString('en-IN')}</span>
+                    <span className="font-semibold">₹{parseFloat(price).toLocaleString('en-IN')}</span>
+                  </div>
+                  <p className="text-xs text-destructive font-medium mt-1">
+                    - {Math.round(((parseFloat(compareAtPrice) - parseFloat(price)) / parseFloat(compareAtPrice)) * 100)}% 
+                    (Save - ₹{(parseFloat(compareAtPrice) - parseFloat(price)).toLocaleString('en-IN')})
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
