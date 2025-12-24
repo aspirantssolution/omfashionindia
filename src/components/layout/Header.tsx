@@ -295,8 +295,8 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm">
       <div className="container-wide">
-        <div className="flex items-center justify-between h-14 lg:h-16">
-          {/* Mobile Menu */}
+        <div className="flex items-center h-16 lg:h-20">
+          {/* Mobile Menu Button */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -309,7 +309,7 @@ export const Header = () => {
                   <img 
                     src={omLogo} 
                     alt="Om Fashion" 
-                    className="h-12 w-auto object-contain"
+                    className="h-10 w-auto object-contain"
                   />
                 </Link>
               </div>
@@ -380,17 +380,17 @@ export const Header = () => {
             </SheetContent>
           </Sheet>
 
-          {/* Logo - Centered on Desktop */}
-          <Link to="/" className="flex items-center lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+          {/* Logo - LEFT side */}
+          <Link to="/" className="flex items-center mr-8">
             <img 
               src={omLogo} 
               alt="Om Fashion" 
-              className="h-12 md:h-14 w-auto object-contain"
+              className="h-10 lg:h-12 w-auto object-contain"
             />
           </Link>
 
-          {/* Desktop Navigation with Mega Menu */}
-          <NavigationMenu className="hidden lg:flex">
+          {/* Desktop Navigation - CENTER */}
+          <NavigationMenu className="hidden lg:flex flex-1 justify-center">
             <NavigationMenuList className="gap-0.5">
               <NavigationMenuItem>
                 <Link
@@ -463,33 +463,11 @@ export const Header = () => {
                   Elleven
                 </Link>
               </NavigationMenuItem>
-              
-              <NavigationMenuItem>
-                <Link
-                  to="/sale"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
-                >
-                  Sale
-                  <span className="rounded bg-destructive px-1.5 py-0.5 text-[9px] font-bold text-destructive-foreground animate-pulse">
-                    HOT
-                  </span>
-                </Link>
-              </NavigationMenuItem>
-              
-              <NavigationMenuItem>
-                <Link
-                  to="/orders"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium uppercase tracking-wider text-foreground/80 hover:text-primary transition-colors"
-                >
-                  <Package className="h-3.5 w-3.5" />
-                  Orders
-                </Link>
-              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
 
-          {/* Actions */}
-          <div className="flex items-center gap-1">
+          {/* Actions - RIGHT side */}
+          <div className="flex items-center gap-1 ml-auto">
             <SearchDialog />
             <UserMenu />
             <CartDrawer />

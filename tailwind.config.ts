@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Cormorant Garamond", "serif"],
+        display: ["Poppins", "sans-serif"],
         body: ["Poppins", "sans-serif"],
       },
       colors: {

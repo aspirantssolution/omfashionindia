@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Play, ShoppingBag } from "lucide-react";
+import { Play, ShoppingBag, Pause, Volume2, VolumeX } from "lucide-react";
 import { fetchProducts, ShopifyProduct, formatPrice } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,9 @@ export const WatchToBuySection = () => {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<ShopifyProduct | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const addItem = useCartStore((state) => state.addItem);
 
   useEffect(() => {
@@ -45,8 +48,34 @@ export const WatchToBuySection = () => {
       quantity: 1,
       selectedOptions: variant.selectedOptions || [],
     });
-    toast.success("Added to cart!");
+    toast.success("Added to cart!", { position: "top-center" });
   };
+
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const toggleMute = () => {
+    if (videoRef.current) {
+      videoRef.current.muted = !isMuted;
+      setIsMuted(!isMuted);
+    }
+  };
+
+  // Get video URL - placeholder for future video support
+  const getVideoUrl = () => {
+    // Videos can be added via Shopify metafields in the future
+    return null;
+  };
+
+  const videoUrl = getVideoUrl();
 
   if (loading) {
     return (
@@ -70,7 +99,7 @@ export const WatchToBuySection = () => {
     <section className="py-12 md:py-16 bg-secondary/20">
       <div className="container-wide">
         <div className="text-center mb-10">
-          <h2 className="font-display text-3xl md:text-4xl font-light text-foreground mb-3">
+          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
             Watch to Buy
           </h2>
           <p className="text-muted-foreground">
@@ -82,18 +111,59 @@ export const WatchToBuySection = () => {
           {/* Featured Product / Video Area */}
           {selectedProduct && (
             <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-secondary group">
-              <img
-                src={selectedProduct.node.images?.edges?.[0]?.node?.url || ""}
-                alt={selectedProduct.node.title}
-                className="w-full h-full object-cover object-top"
-              />
-              
-              {/* Play Button Overlay (decorative) */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
-                  <Play className="h-8 w-8 text-primary ml-1" />
-                </div>
-              </div>
+              {videoUrl ? (
+                <>
+                  <video
+                    ref={videoRef}
+                    src={videoUrl}
+                    loop
+                    muted={isMuted}
+                    playsInline
+                    className="w-full h-full object-cover"
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                  />
+                  
+                  {/* Video Controls */}
+                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={toggleMute}
+                      className="w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors"
+                    >
+                      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+                    </button>
+                  </div>
+                  
+                  {/* Play/Pause Overlay */}
+                  <button
+                    onClick={togglePlay}
+                    className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
+                      {isPlaying ? (
+                        <Pause className="h-8 w-8 text-primary" />
+                      ) : (
+                        <Play className="h-8 w-8 text-primary ml-1" />
+                      )}
+                    </div>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <img
+                    src={selectedProduct.node.images?.edges?.[0]?.node?.url || ""}
+                    alt={selectedProduct.node.title}
+                    className="w-full h-full object-cover object-top"
+                  />
+                  
+                  {/* Play Button Overlay (decorative for products without video) */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
+                      <Play className="h-8 w-8 text-primary ml-1" />
+                    </div>
+                  </div>
+                </>
+              )}
               
               {/* Product Info Overlay */}
               <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
@@ -134,7 +204,10 @@ export const WatchToBuySection = () => {
               return (
                 <button
                   key={product.node.id}
-                  onClick={() => setSelectedProduct(product)}
+                  onClick={() => {
+                    setSelectedProduct(product);
+                    setIsPlaying(false);
+                  }}
                   className={`relative aspect-[3/4] rounded-lg overflow-hidden transition-all ${
                     isSelected ? "ring-2 ring-primary ring-offset-2" : "hover:opacity-80"
                   }`}

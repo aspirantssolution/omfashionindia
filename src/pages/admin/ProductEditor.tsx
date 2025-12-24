@@ -464,7 +464,15 @@ const ProductEditor = () => {
                       id="compareAtPrice"
                       type="number"
                       value={compareAtPrice}
-                      onChange={(e) => setCompareAtPrice(e.target.value)}
+                      onChange={(e) => {
+                        const mrp = e.target.value;
+                        setCompareAtPrice(mrp);
+                        // Auto-calculate 25% discount for sale price
+                        if (mrp && parseFloat(mrp) > 0) {
+                          const discountedPrice = Math.round(parseFloat(mrp) * 0.75);
+                          setPrice(discountedPrice.toString());
+                        }
+                      }}
                       placeholder="0.00"
                       className="pl-8"
                     />
@@ -488,16 +496,44 @@ const ProductEditor = () => {
                 </div>
               </div>
               
+              {/* Quick Discount Buttons */}
+              {compareAtPrice && parseFloat(compareAtPrice) > 0 && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm text-muted-foreground">Apply:</span>
+                  {[10, 15, 20, 25, 30, 40, 50].map((discount) => (
+                    <Button
+                      key={discount}
+                      type="button"
+                      size="sm"
+                      variant={
+                        price && compareAtPrice && 
+                        Math.round(((parseFloat(compareAtPrice) - parseFloat(price)) / parseFloat(compareAtPrice)) * 100) === discount
+                          ? "default"
+                          : "outline"
+                      }
+                      onClick={() => {
+                        const discountedPrice = Math.round(parseFloat(compareAtPrice) * (1 - discount / 100));
+                        setPrice(discountedPrice.toString());
+                      }}
+                    >
+                      {discount}%
+                    </Button>
+                  ))}
+                </div>
+              )}
+              
               {/* Discount Preview */}
               {compareAtPrice && price && parseFloat(compareAtPrice) > parseFloat(price) && (
-                <div className="p-3 bg-secondary/50 rounded-lg border">
-                  <p className="text-sm font-medium">Discount Preview:</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-muted-foreground line-through">₹{parseFloat(compareAtPrice).toLocaleString('en-IN')}</span>
-                    <span className="font-semibold">₹{parseFloat(price).toLocaleString('en-IN')}</span>
+                <div className="p-4 bg-secondary/50 rounded-lg border">
+                  <p className="text-sm font-medium mb-2">Price Preview:</p>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="text-muted-foreground line-through text-lg">₹{parseFloat(compareAtPrice).toLocaleString('en-IN')}</span>
+                    <span className="font-bold text-xl">₹{parseFloat(price).toLocaleString('en-IN')}</span>
+                    <span className="text-destructive font-semibold">
+                      -{Math.round(((parseFloat(compareAtPrice) - parseFloat(price)) / parseFloat(compareAtPrice)) * 100)}%
+                    </span>
                   </div>
-                  <p className="text-xs text-destructive font-medium mt-1">
-                    - {Math.round(((parseFloat(compareAtPrice) - parseFloat(price)) / parseFloat(compareAtPrice)) * 100)}% 
+                  <p className="text-sm text-destructive font-medium mt-2">
                     (Save - ₹{(parseFloat(compareAtPrice) - parseFloat(price)).toLocaleString('en-IN')})
                   </p>
                 </div>
