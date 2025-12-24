@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowRight } from "lucide-react";
 
 const categories = [
   { name: "Kurtas", href: "/topwear/kurtas", query: "kurta" },
@@ -46,7 +47,7 @@ export const ShopByCategorySection = () => {
     <section className="py-12 md:py-16 bg-secondary/30">
       <div className="container-wide">
         <div className="text-center mb-10">
-          <h2 className="font-display text-3xl md:text-4xl font-light text-foreground mb-3">
+          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
             Shop by Category
           </h2>
           <p className="text-muted-foreground">
@@ -76,15 +77,15 @@ export const ShopByCategorySection = () => {
                 )}
                 
                 {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                 
                 {/* Category Name */}
                 <div className="absolute bottom-4 left-4 right-4">
-                  <h3 className="text-white font-semibold text-lg md:text-xl drop-shadow-lg">
+                  <h3 className="text-white font-semibold text-lg md:text-xl drop-shadow-lg mb-1">
                     {category.name}
                   </h3>
-                  <span className="text-white/80 text-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                    Shop Now →
+                  <span className="inline-flex items-center gap-1 text-white/90 text-sm font-medium opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                    Shop Now <ArrowRight className="h-4 w-4" />
                   </span>
                 </div>
               </Link>

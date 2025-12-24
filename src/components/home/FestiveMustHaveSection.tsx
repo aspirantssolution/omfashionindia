@@ -49,7 +49,7 @@ export const FestiveMustHaveSection = () => {
       quantity: 1,
       selectedOptions: variant.selectedOptions || [],
     });
-    toast.success("Added to cart!");
+    toast.success("Added to cart!", { position: "top-center" });
   };
 
   return (
@@ -57,15 +57,15 @@ export const FestiveMustHaveSection = () => {
       <div className="container-wide">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="font-display text-3xl md:text-4xl font-light text-foreground mb-2">
+            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-2">
               Festive Must Have
             </h2>
             <p className="text-muted-foreground">
               Celebrate in style with our festive collection
             </p>
           </div>
-          <Link to="/festive" className="hidden md:flex items-center gap-2 text-primary hover:text-primary/80 transition-colors">
-            <span className="font-medium">View All</span>
+          <Link to="/festive" className="hidden md:flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium">
+            <span>View All</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -81,10 +81,15 @@ export const FestiveMustHaveSection = () => {
               ))
             : products.slice(0, 4).map((product) => {
                 const price = product.node.priceRange?.minVariantPrice;
+                const compareAtPrice = product.node.compareAtPriceRange?.minVariantPrice;
                 const imageUrl = product.node.images?.edges?.[0]?.node?.url;
+                const hasDiscount = compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0');
+                const discountPercentage = hasDiscount
+                  ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price?.amount || '0')) / parseFloat(compareAtPrice.amount)) * 100)
+                  : 0;
                 
                 return (
-                  <div key={product.node.id} className="group">
+                  <div key={product.node.id} className="group flex flex-col">
                     <Link to={`/product/${product.node.handle}`}>
                       <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-secondary/30 mb-3">
                         {imageUrl ? (
@@ -103,17 +108,42 @@ export const FestiveMustHaveSection = () => {
                         <span className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full">
                           Festive
                         </span>
+                        
+                        {/* Discount Badge */}
+                        {hasDiscount && (
+                          <span className="absolute top-3 right-3 bg-destructive text-destructive-foreground text-xs font-bold px-2 py-1 rounded">
+                            -{discountPercentage}%
+                          </span>
+                        )}
                       </div>
                     </Link>
-                    <h3 className="text-sm md:text-base font-medium line-clamp-2 mb-1 group-hover:text-primary transition-colors">
+                    
+                    <h3 className="text-sm md:text-base font-medium line-clamp-2 mb-2 group-hover:text-primary transition-colors">
                       {product.node.title}
                     </h3>
-                    <p className="text-sm md:text-base font-semibold text-primary mb-2">
-                      {price && formatPrice(price.amount, price.currencyCode)}
-                    </p>
+                    
+                    {/* Price Display */}
+                    <div className="space-y-1 mb-3">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {hasDiscount && (
+                          <span className="text-sm text-muted-foreground line-through">
+                            {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                          </span>
+                        )}
+                        <span className="font-semibold text-foreground">
+                          {price && formatPrice(price.amount, price.currencyCode)}
+                        </span>
+                      </div>
+                      {hasDiscount && (
+                        <p className="text-xs text-destructive font-medium">
+                          Save ₹{(parseFloat(compareAtPrice.amount) - parseFloat(price?.amount || '0')).toLocaleString('en-IN')}
+                        </p>
+                      )}
+                    </div>
+                    
                     <Button
                       size="sm"
-                      className="w-full"
+                      className="w-full mt-auto"
                       onClick={() => handleAddToCart(product)}
                     >
                       Add to Cart
