@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { fetchProducts, ShopifyProduct, formatPrice } from "@/lib/shopify";
+import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { useCartStore } from "@/stores/cartStore";
-import { toast } from "sonner";
+import { ProductCard } from "@/components/products/ProductCard";
 import { cn } from "@/lib/utils";
 
 const dealTabs = [
@@ -18,7 +17,6 @@ export const ExclusiveDealsSection = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(true);
-  const addItem = useCartStore((state) => state.addItem);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -34,24 +32,6 @@ export const ExclusiveDealsSection = () => {
     };
     loadProducts();
   }, [activeTab]);
-
-  const handleAddToCart = (product: ShopifyProduct) => {
-    const variant = product.node.variants?.edges?.[0]?.node;
-    if (!variant) return;
-    
-    addItem({
-      product,
-      variantId: variant.id,
-      variantTitle: variant.title || "Default",
-      price: {
-        amount: variant.price.amount,
-        currencyCode: variant.price.currencyCode,
-      },
-      quantity: 1,
-      selectedOptions: variant.selectedOptions || [],
-    });
-    toast.success("Added to cart!", { position: "top-center" });
-  };
 
   return (
     <section className="py-10 md:py-14 bg-background">
@@ -84,7 +64,7 @@ export const ExclusiveDealsSection = () => {
           </div>
         </div>
 
-        {/* Products Grid */}
+        {/* Products Grid - Using Unified ProductCard */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {loading
             ? Array.from({ length: 8 }).map((_, i) => (
@@ -92,79 +72,18 @@ export const ExclusiveDealsSection = () => {
                   <Skeleton className="aspect-[3/4] rounded-lg" />
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-8 w-full" />
                 </div>
               ))
-            : products.slice(0, 8).map((product) => {
-                const price = product.node.priceRange?.minVariantPrice;
-                const compareAtPrice = product.node.compareAtPriceRange?.minVariantPrice;
-                const imageUrl = product.node.images?.edges?.[0]?.node?.url;
-                const discountPercentage = dealTabs[activeTab].discount || 
-                  (compareAtPrice && price && parseFloat(compareAtPrice.amount) > parseFloat(price.amount)
-                    ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
-                    : 25);
-                
-                return (
-                  <div key={product.node.id} className="group flex flex-col">
-                    <Link to={`/product/${product.node.handle}`}>
-                      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary/30 mb-3">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={product.node.title}
-                            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-secondary">
-                            <span className="text-muted-foreground text-sm">No image</span>
-                          </div>
-                        )}
-                        
-                        {/* Discount Badge */}
-                        <span className="absolute top-2 left-2 bg-destructive text-destructive-foreground text-xs font-bold px-2 py-1 rounded">
-                          -{discountPercentage}%
-                        </span>
-                      </div>
-                    </Link>
-                    
-                    <div className="flex-1 flex flex-col">
-                      <h3 className="text-sm font-medium line-clamp-2 mb-2 group-hover:text-primary transition-colors">
-                        {product.node.title}
-                      </h3>
-                      
-                      {/* Price Display */}
-                      <div className="space-y-1 mb-3">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0') && (
-                            <span className="text-sm text-muted-foreground line-through">
-                              {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
-                            </span>
-                          )}
-                          <span className="font-semibold text-foreground">
-                            {price && formatPrice(price.amount, price.currencyCode)}
-                          </span>
-                        </div>
-                        <p className="text-xs text-destructive font-medium">
-                          Save {discountPercentage}%
-                        </p>
-                      </div>
-                      
-                      <Button 
-                        size="sm" 
-                        className="w-full mt-auto"
-                        onClick={() => handleAddToCart(product)}
-                      >
-                        Add to Cart
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
+            : products.slice(0, 8).map((product) => (
+                <ProductCard key={product.node.id} product={product} />
+              ))}
         </div>
 
         {/* View All Link */}
         <div className="text-center mt-10">
           <Link to="/sale">
-            <Button variant="outline" size="lg" className="btn-outline-gold">
+            <Button variant="outline" size="lg" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
               View All Deals
             </Button>
           </Link>
