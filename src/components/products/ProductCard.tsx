@@ -18,6 +18,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const addItem = useCartStore((state) => state.addItem);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
 
   const primaryImage = node.images?.edges?.[0]?.node;
   const secondaryImage = node.images?.edges?.[1]?.node;
@@ -34,6 +35,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const discountPercentage = isOnSale && compareAtPrice && price
     ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
     : node.tags?.includes('sale') ? 20 : 0;
+
+  // Calculate savings amount
+  const savingsAmount = isOnSale && compareAtPrice && price
+    ? parseFloat(compareAtPrice.amount) - parseFloat(price.amount)
+    : 0;
 
   // Check for special badges
   const isOnlineExclusive = node.tags?.includes('online-exclusive') || node.tags?.includes('exclusive');
@@ -116,7 +122,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
   return (
     <>
-      <Link to={`/product/${node.handle}`} className="group card-product block">
+      <Link 
+        to={`/product/${node.handle}`} 
+        className="group card-product block"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {/* Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30">
           {/* Badges */}
@@ -172,47 +183,25 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           >
             <Heart className="h-4 w-4" />
           </button>
-        </div>
 
-        {/* Product Info */}
-        <div className="p-3 space-y-2">
-          <h3 className="font-medium text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight">
-            {node.title}
-          </h3>
-          
-          {/* Price Display - Reference Style: ~~Original~~ Discounted - XX% (Save - ₹amount) */}
-          {price && (
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
-                  <span className="text-sm text-muted-foreground line-through">
-                    {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
-                  </span>
-                )}
-                <span className="font-semibold text-base text-foreground">
-                  {formatPrice(price.amount, price.currencyCode)}
-                </span>
-              </div>
-              {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) && (
-                <p className="text-xs text-destructive font-medium">
-                  - {discountPercentage}% (Save - {formatPrice((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)).toString(), price.currencyCode)})
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Size Selector - Always visible like Aurelia */}
+          {/* Size Selector Overlay - Shows on Hover (Like Aurelia) */}
           {hasMultipleVariants && (
-            <div onClick={(e) => e.stopPropagation()} className="space-y-2 pt-1">
-              {/* Size Options - Always visible */}
-              <div className="flex flex-wrap gap-1.5">
+            <div 
+              className={cn(
+                "absolute bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-3 transition-all duration-300",
+                isHovered ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
+              )}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Size Options */}
+              <div className="flex flex-wrap gap-1.5 justify-center mb-2">
                 {sizes.map((size) => (
                   <button
                     key={size.index}
                     onClick={(e) => handleSizeClick(size.index, e)}
                     disabled={!size.available}
                     className={cn(
-                      "min-w-[36px] h-8 px-2.5 text-xs font-medium border rounded transition-all",
+                      "min-w-[32px] h-7 px-2 text-xs font-medium border rounded transition-all",
                       "active:scale-95 touch-manipulation",
                       selectedSize === size.index
                         ? "border-primary bg-primary text-primary-foreground"
@@ -226,18 +215,62 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 ))}
               </div>
 
-              {/* ADD TO CART Button - Always visible, always primary/red */}
+              {/* ADD TO CART Button */}
               <button
                 onClick={handleAddToCart}
-                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded"
+                className="w-full h-9 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded"
               >
                 {selectedSize !== null ? "Add to Cart" : "Select Size"}
               </button>
             </div>
           )}
+        </div>
 
-          {/* Single variant - Add to cart always visible */}
+        {/* Product Info */}
+        <div className="p-3 space-y-2">
+          <h3 className="font-medium text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight min-h-[2.5rem]">
+            {node.title}
+          </h3>
+          
+          {/* Price Display - Exact format: ~~Rs. Original~~ Rs. Sale - XX% (Save - Rs. Amount) */}
+          {price && (
+            <div className="space-y-0.5">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) ? (
+                  <>
+                    <span className="text-sm text-muted-foreground line-through">
+                      {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                    </span>
+                    <span className="font-semibold text-base text-foreground">
+                      {formatPrice(price.amount, price.currencyCode)}
+                    </span>
+                    <span className="text-sm text-destructive font-medium">
+                      - {discountPercentage}% (Save - {formatPrice(savingsAmount.toString(), price.currencyCode)})
+                    </span>
+                  </>
+                ) : (
+                  <span className="font-semibold text-base text-foreground">
+                    {formatPrice(price.amount, price.currencyCode)}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Single variant - Add to cart button (no hover needed) */}
           {!hasMultipleVariants && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <button
+                onClick={handleAddToCart}
+                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded mt-1"
+              >
+                Add to Cart
+              </button>
+            </div>
+          )}
+
+          {/* For products with sizes - show Add to Cart button that prompts hover */}
+          {hasMultipleVariants && !isHovered && (
             <div onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={handleAddToCart}
