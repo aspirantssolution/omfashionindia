@@ -226,17 +226,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                 ))}
               </div>
 
-              {/* ADD TO CART Button - Always visible */}
+              {/* ADD TO CART Button - Always visible, always primary/red */}
               <button
                 onClick={handleAddToCart}
-                className={cn(
-                  "w-full h-10 text-xs font-semibold uppercase tracking-wider border transition-all rounded",
-                  selectedSize !== null
-                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "border-border bg-secondary text-muted-foreground hover:border-primary hover:text-primary"
-                )}
+                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded"
               >
-                Add to Cart
+                {selectedSize !== null ? "Add to Cart" : "Select Size"}
               </button>
             </div>
           )}
