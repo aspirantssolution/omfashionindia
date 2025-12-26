@@ -17,7 +17,8 @@ import {
   Store,
   ChevronRight,
   ExternalLink,
-  Archive
+  Archive,
+  Download
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -30,6 +31,7 @@ const sidebarItems = [
   { icon: ShoppingCart, label: 'Orders', path: '/admin/orders' },
   { icon: Users, label: 'Customers', path: '/admin/customers' },
   { icon: BarChart3, label: 'Analytics', path: '/admin/analytics' },
+  { icon: Download, label: 'Export', path: '/admin/export' },
   { icon: Settings, label: 'Settings', path: '/admin/settings' },
 ];
 
