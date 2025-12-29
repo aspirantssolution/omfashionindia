@@ -116,6 +116,26 @@ export default {
           "0%": { transform: "translateY(0)", boxShadow: "var(--shadow-card)" },
           "100%": { transform: "translateY(-8px)", boxShadow: "var(--shadow-elevated)" },
         },
+        float: {
+          "0%, 100%": { transform: "translateY(0) scale(1)" },
+          "50%": { transform: "translateY(-20px) scale(1.05)" },
+        },
+        flicker: {
+          "0%, 100%": { opacity: "0.3", transform: "scale(1)" },
+          "50%": { opacity: "0.7", transform: "scale(1.2)" },
+        },
+        sparkle: {
+          "0%, 100%": { opacity: "0.2", transform: "rotate(0deg) scale(1)" },
+          "50%": { opacity: "0.6", transform: "rotate(180deg) scale(1.3)" },
+        },
+        "pulse-subtle": {
+          "0%, 100%": { transform: "scale(1)", boxShadow: "0 0 0 0 rgba(255, 255, 255, 0.4)" },
+          "50%": { transform: "scale(1.02)", boxShadow: "0 0 20px 5px rgba(255, 255, 255, 0.2)" },
+        },
+        "bounce-subtle": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-4px)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -127,6 +147,14 @@ export default {
         shimmer: "shimmer 2s linear infinite",
         "glow-pulse": "glow-pulse 2s ease-in-out infinite",
         "card-lift": "card-lift 0.3s ease-out forwards",
+        "float": "float 6s ease-in-out infinite",
+        "float-delayed": "float 6s ease-in-out infinite 3s",
+        "flicker": "flicker 1.5s ease-in-out infinite",
+        "flicker-delayed": "flicker 1.5s ease-in-out infinite 0.75s",
+        "sparkle": "sparkle 3s ease-in-out infinite",
+        "sparkle-delayed": "sparkle 3s ease-in-out infinite 1.5s",
+        "pulse-subtle": "pulse-subtle 2s ease-in-out infinite",
+        "bounce-subtle": "bounce-subtle 1s ease-in-out infinite",
       },
     },
   },
