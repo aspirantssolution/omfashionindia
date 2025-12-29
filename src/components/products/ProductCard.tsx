@@ -136,21 +136,21 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     <>
       <Link 
         to={`/product/${node.handle}`} 
-        className="group card-product block"
+        className="group block card-premium"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         {/* Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30">
           {/* Badges */}
-          <div className="absolute top-2 left-2 z-10 flex flex-col gap-1">
+          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
             {isOnlineExclusive && (
-              <Badge className="bg-foreground text-background font-medium text-[10px] px-2 py-0.5 rounded-none">
+              <Badge className="bg-foreground text-background font-medium text-[10px] px-2.5 py-1 rounded-sm shadow-lg">
                 ONLINE EXCLUSIVE
               </Badge>
             )}
             {isNewArrival && (
-              <Badge className="bg-accent text-accent-foreground font-medium text-[10px] px-2 py-0.5 rounded-none">
+              <Badge className="bg-accent text-accent-foreground font-medium text-[10px] px-2.5 py-1 rounded-sm shadow-lg">
                 NEW ARRIVAL
               </Badge>
             )}
@@ -158,18 +158,19 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
           {/* Sale Badge - Top Right */}
           {isOnSale && discountPercentage > 0 && (
-            <Badge className="absolute top-2 right-2 z-10 bg-destructive text-destructive-foreground font-bold text-xs px-2 py-1 rounded-none">
+            <Badge className="absolute top-3 right-3 z-10 bg-destructive text-destructive-foreground font-bold text-xs px-2.5 py-1 rounded-sm shadow-lg">
               -{discountPercentage}%
             </Badge>
           )}
 
-          {/* Primary Image - only fade if there's a secondary image */}
+          {/* Primary Image with scale on hover */}
           <img
             src={primaryImage?.url || fallbackProductImage}
             alt={primaryImage?.altText || node.title}
             className={cn(
-              "absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500",
-              secondaryImage && "group-hover:opacity-0"
+              "absolute inset-0 w-full h-full object-cover object-top transition-all duration-700",
+              secondaryImage && "group-hover:opacity-0",
+              "group-hover:scale-105"
             )}
           />
           {/* Secondary Image - only shown on hover if exists */}
@@ -177,16 +178,18 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             <img
               src={secondaryImage.url}
               alt={secondaryImage.altText || node.title}
-              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              className="absolute inset-0 w-full h-full object-cover object-top opacity-0 transition-all duration-700 group-hover:opacity-100 group-hover:scale-105"
             />
           )}
 
-          {/* Wishlist */}
+          {/* Wishlist - appears on hover with animation */}
           <button
-            className="absolute top-2 right-2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm
-                       flex items-center justify-center text-foreground/60 hover:text-destructive
-                       opacity-0 group-hover:opacity-100 transition-all duration-300"
-            style={{ right: isOnSale && discountPercentage > 0 ? '60px' : '8px' }}
+            className={cn(
+              "absolute top-3 w-9 h-9 rounded-full bg-background/90 backdrop-blur-sm shadow-lg",
+              "flex items-center justify-center text-foreground/60 hover:text-destructive hover:scale-110",
+              "opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+            )}
+            style={{ right: isOnSale && discountPercentage > 0 ? '60px' : '12px' }}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -200,8 +203,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {hasMultipleVariants && (
             <div 
               className={cn(
-                "absolute bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-sm p-3",
-                "transition-transform duration-300 ease-out will-change-transform",
+                "absolute bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-md p-3 border-t border-border/50",
+                "transition-transform duration-400 ease-out will-change-transform",
                 isHovered ? "translate-y-0" : "translate-y-full"
               )}
               style={{ pointerEvents: isHovered ? 'auto' : 'none' }}
@@ -215,12 +218,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                     onClick={(e) => handleSizeClick(size.index, e)}
                     disabled={!size.available}
                     className={cn(
-                      "min-w-[32px] h-7 px-2 text-xs font-medium border rounded transition-all",
+                      "min-w-[36px] h-8 px-2.5 text-xs font-medium border rounded-md transition-all duration-200",
                       "active:scale-95 touch-manipulation",
                       selectedSize === size.index
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-primary bg-primary text-primary-foreground shadow-md"
                         : size.available
-                        ? "border-border bg-background text-foreground hover:border-primary hover:text-primary"
+                        ? "border-border bg-background text-foreground hover:border-primary hover:text-primary hover:shadow-sm"
                         : "border-border/40 bg-muted/20 text-muted-foreground/50 line-through cursor-not-allowed"
                     )}
                   >
@@ -232,7 +235,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
               {/* ADD TO CART Button */}
               <button
                 onClick={handleAddToCart}
-                className="w-full h-9 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded"
+                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded-md shadow-sm hover:shadow-md"
               >
                 {selectedSize !== null ? "Add to Cart" : "Select Size"}
               </button>
@@ -241,33 +244,35 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
 
         {/* Product Info */}
-        <div className="p-3 space-y-2">
-          <h3 className="font-medium text-sm text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight min-h-[2.5rem]">
+        <div className="p-4 space-y-2">
+          <h3 className="font-display text-base font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300 leading-tight min-h-[2.75rem]">
             {node.title}
           </h3>
           
           {/* Price Display - Exact format: ~~₹Original~~ ₹Sale - XX% (Save - ₹Amount) */}
           {price && (
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               <div className="flex items-baseline gap-2 flex-wrap">
                 {showDiscountFormat && originalPriceAmount ? (
                   <>
-                    <span className="text-sm text-muted-foreground line-through">
+                    <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">
                       {formatPrice(originalPriceAmount.toString(), price.currencyCode)}
                     </span>
-                    <span className="font-semibold text-base text-foreground">
+                    <span className="font-semibold text-lg text-foreground">
                       {formatPrice(price.amount, price.currencyCode)}
-                    </span>
-                    <span className="text-sm text-destructive font-medium">
-                      - {discountPercentage}% (Save - {formatPrice(savingsAmount.toString(), price.currencyCode)})
                     </span>
                   </>
                 ) : (
-                  <span className="font-semibold text-base text-foreground">
+                  <span className="font-semibold text-lg text-foreground">
                     {formatPrice(price.amount, price.currencyCode)}
                   </span>
                 )}
               </div>
+              {showDiscountFormat && originalPriceAmount && (
+                <p className="text-xs text-destructive font-medium">
+                  {discountPercentage}% OFF · Save {formatPrice(savingsAmount.toString(), price.currencyCode)}
+                </p>
+              )}
             </div>
           )}
 
@@ -276,7 +281,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             <div onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={handleAddToCart}
-                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded mt-1"
+                className="w-full h-11 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded-md mt-2 shadow-sm hover:shadow-md"
               >
                 Add to Cart
               </button>
@@ -288,7 +293,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             <div onClick={(e) => e.stopPropagation()}>
               <button
                 onClick={handleAddToCart}
-                className="w-full h-10 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded mt-1"
+                className="w-full h-11 text-xs font-semibold uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-all rounded-md mt-2 shadow-sm hover:shadow-md"
               >
                 Add to Cart
               </button>

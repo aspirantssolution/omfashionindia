@@ -4,14 +4,20 @@ interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
   delay?: number;
-  direction?: "up" | "down" | "left" | "right" | "fade";
+  direction?: "up" | "down" | "left" | "right" | "fade" | "scale";
+  duration?: number;
+  stagger?: boolean;
+  staggerDelay?: number;
 }
 
 export const ScrollReveal = ({ 
   children, 
   className = "", 
   delay = 0,
-  direction = "up" 
+  direction = "up",
+  duration = 0.6,
+  stagger = false,
+  staggerDelay = 0.1,
 }: ScrollRevealProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -41,26 +47,40 @@ export const ScrollReveal = ({
     };
   }, []);
 
-  const getInitialTransform = () => {
+  const getInitialStyles = () => {
+    const baseStyles: React.CSSProperties = {
+      opacity: 0,
+      transition: `opacity ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${delay}s, transform ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${delay}s`,
+    };
+
     switch (direction) {
-      case "up": return "translateY(30px)";
-      case "down": return "translateY(-30px)";
-      case "left": return "translateX(30px)";
-      case "right": return "translateX(-30px)";
-      case "fade": return "none";
-      default: return "translateY(30px)";
+      case "up":
+        return { ...baseStyles, transform: "translateY(40px)" };
+      case "down":
+        return { ...baseStyles, transform: "translateY(-40px)" };
+      case "left":
+        return { ...baseStyles, transform: "translateX(40px)" };
+      case "right":
+        return { ...baseStyles, transform: "translateX(-40px)" };
+      case "scale":
+        return { ...baseStyles, transform: "scale(0.95)" };
+      case "fade":
+      default:
+        return baseStyles;
     }
   };
+
+  const getVisibleStyles = (): React.CSSProperties => ({
+    opacity: 1,
+    transform: "none",
+    transition: `opacity ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${delay}s, transform ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${delay}s`,
+  });
 
   return (
     <div
       ref={ref}
       className={className}
-      style={{
-        opacity: isVisible ? 1 : 0,
-        transform: isVisible ? "none" : getInitialTransform(),
-        transition: `opacity 0.6s ease-out ${delay}s, transform 0.6s ease-out ${delay}s`,
-      }}
+      style={isVisible ? getVisibleStyles() : getInitialStyles()}
     >
       {children}
     </div>
