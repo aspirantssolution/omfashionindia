@@ -47,18 +47,18 @@ export const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8 md:gap-12">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link to="/" className="inline-block mb-4">
+            <Link to="/" className="inline-block mb-4 group">
               <img 
                 src={omLogo} 
                 alt="Om Fashion" 
-                className="h-16 w-auto object-contain"
+                className="h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
               />
             </Link>
-            <p className="text-muted-foreground max-w-sm mb-6">
+            <p className="text-muted-foreground max-w-sm mb-6 leading-relaxed">
               Traditional elegance meets modern style. Discover premium ethnic wear 
               crafted with love for every occasion.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
@@ -67,7 +67,7 @@ export const Footer = () => {
                   rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
                            text-muted-foreground hover:bg-primary hover:text-primary-foreground 
-                           transition-all duration-300"
+                           transition-all duration-300 hover:scale-110 hover:shadow-lg"
                   aria-label={social.label}
                 >
                   <social.icon className="h-4 w-4" />
@@ -79,7 +79,7 @@ export const Footer = () => {
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-muted flex items-center justify-center 
                          text-muted-foreground hover:bg-primary hover:text-primary-foreground 
-                         transition-all duration-300"
+                         transition-all duration-300 hover:scale-110 hover:shadow-lg"
                 aria-label="Google Maps Location"
               >
                 <MapPin className="h-4 w-4" />
@@ -89,13 +89,13 @@ export const Footer = () => {
 
           {/* Shop Links */}
           <div>
-            <h3 className="font-display text-lg font-semibold mb-4">Shop</h3>
+            <h3 className="font-display text-lg font-medium mb-5">Shop</h3>
             <ul className="space-y-3">
               {footerLinks.shop.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.href}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground hover:text-primary transition-colors duration-300 link-underline inline-block"
                   >
                     {link.name}
                   </Link>
@@ -106,13 +106,13 @@ export const Footer = () => {
 
           {/* Help Links */}
           <div>
-            <h3 className="font-display text-lg font-semibold mb-4">Help</h3>
+            <h3 className="font-display text-lg font-medium mb-5">Help</h3>
             <ul className="space-y-3">
               {footerLinks.help.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.href}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground hover:text-primary transition-colors duration-300 link-underline inline-block"
                   >
                     {link.name}
                   </Link>
@@ -123,13 +123,13 @@ export const Footer = () => {
 
           {/* About Links */}
           <div>
-            <h3 className="font-display text-lg font-semibold mb-4">About</h3>
+            <h3 className="font-display text-lg font-medium mb-5">About</h3>
             <ul className="space-y-3">
               {footerLinks.about.map((link) => (
                 <li key={link.name}>
                   <Link
                     to={link.href}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground hover:text-primary transition-colors duration-300 link-underline inline-block"
                   >
                     {link.name}
                   </Link>
@@ -140,7 +140,7 @@ export const Footer = () => {
 
           {/* Contact Info */}
           <div>
-            <h3 className="font-display text-lg font-semibold mb-4">Contact</h3>
+            <h3 className="font-display text-lg font-medium mb-5">Contact</h3>
             <ul className="space-y-3">
               {contactInfo.phones.map((phone) => (
                 <li key={phone.label} className="flex items-start gap-2">
@@ -149,7 +149,7 @@ export const Footer = () => {
                     <span className="text-xs text-muted-foreground block">{phone.label}</span>
                     <a 
                       href={`tel:${phone.number.replace(/\s/g, '')}`}
-                      className="text-muted-foreground hover:text-primary transition-colors"
+                      className="text-muted-foreground hover:text-primary transition-colors duration-300"
                     >
                       {phone.number}
                     </a>
@@ -161,10 +161,10 @@ export const Footer = () => {
                   href={contactInfo.mapLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors duration-300 group"
                 >
                   <MapPin className="h-4 w-4 text-primary" />
-                  <span>Visit Our Store</span>
+                  <span className="link-underline">Visit Our Store</span>
                 </a>
               </li>
             </ul>
@@ -177,8 +177,12 @@ export const Footer = () => {
             © {new Date().getFullYear()} Om Fashion. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
+            <Link to="/privacy" className="hover:text-primary transition-colors duration-300 link-underline">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-primary transition-colors duration-300 link-underline">
+              Terms of Service
+            </Link>
           </div>
         </div>
       </div>

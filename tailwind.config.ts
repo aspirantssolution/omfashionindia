@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Poppins", "sans-serif"],
+        display: ["Cormorant Garamond", "Georgia", "serif"],
         body: ["Poppins", "sans-serif"],
+        serif: ["Cormorant Garamond", "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -101,6 +102,18 @@ export default {
           "0%": { transform: "scale(1)" },
           "100%": { transform: "scale(1.1)" },
         },
+        shimmer: {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        "glow-pulse": {
+          "0%, 100%": { boxShadow: "0 0 20px hsl(var(--primary) / 0.3)" },
+          "50%": { boxShadow: "0 0 40px hsl(var(--primary) / 0.5)" },
+        },
+        "card-lift": {
+          "0%": { transform: "translateY(0)", boxShadow: "var(--shadow-card)" },
+          "100%": { transform: "translateY(-8px)", boxShadow: "var(--shadow-elevated)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -109,6 +122,9 @@ export default {
         "fade-in": "fadeIn 0.5s ease-out forwards",
         "slide-in": "slideIn 0.4s ease-out forwards",
         "ken-burns": "ken-burns 6s ease-out forwards",
+        shimmer: "shimmer 2s linear infinite",
+        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
+        "card-lift": "card-lift 0.3s ease-out forwards",
       },
     },
   },
