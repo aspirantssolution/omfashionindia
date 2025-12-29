@@ -7,9 +7,9 @@ export const AnnouncementBar = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="bg-primary text-primary-foreground py-2 text-center relative">
+    <div className="bg-brand-saffron text-brand-deep py-2.5 text-center relative shadow-sm">
       <div className="container-wide flex items-center justify-center pr-8 md:pr-0">
-        <span className="text-xs md:text-sm font-medium tracking-wide">
+        <span className="text-xs md:text-sm font-semibold tracking-wide">
           Free Shipping | Easy Returns | COD available on all orders
         </span>
         <button
