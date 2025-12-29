@@ -10,6 +10,7 @@ import { Eye, EyeOff, Loader2, Mail, Lock, User, ArrowLeft } from 'lucide-react'
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
+import heroLehenga from '@/assets/hero/hero-red-lehenga.png';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -252,16 +253,16 @@ const Auth = () => {
       </div>
 
       {/* Right side - Hero image */}
-      <div className="hidden lg:block lg:w-1/2 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20" />
+      <div className="hidden lg:block lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary/10 via-brand-saffron/10 to-brand-purple/10">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-transparent to-brand-saffron/30" />
         <div 
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ 
-            backgroundImage: 'url(https://images.unsplash.com/photo-1558171813-4c088753af8f?w=1200)',
-            opacity: 0.6
+            backgroundImage: `url(${heroLehenga})`,
           }}
         />
-        <div className="absolute inset-0 flex items-center justify-center p-12">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 flex items-end justify-center p-12 pb-16">
           <div className="text-center text-white">
             <h2 className="text-4xl font-serif font-bold mb-4 drop-shadow-lg">Discover Elegance</h2>
             <p className="text-lg max-w-md drop-shadow-md">
