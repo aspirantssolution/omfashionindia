@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,29 +6,128 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
-import { Save, Store, Bell, Palette, Globe } from 'lucide-react';
+import { Save, Store, Bell, Palette, Globe, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+
+interface StoreSettings {
+  store_name: string;
+  store_description: string;
+  contact_email: string;
+  contact_phone: string;
+  email_notifications: boolean;
+  order_alerts: boolean;
+  low_stock_alerts: boolean;
+}
 
 const Settings = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   
   // Store settings
-  const [storeName, setStoreName] = useState('OM Ethnic');
-  const [storeDescription, setStoreDescription] = useState('Discover the finest ethnic wear collection');
-  const [contactEmail, setContactEmail] = useState('support@omethnic.com');
-  const [contactPhone, setContactPhone] = useState('+91 9876543210');
-  
-  // Notification settings
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [orderAlerts, setOrderAlerts] = useState(true);
-  const [lowStockAlerts, setLowStockAlerts] = useState(true);
+  const [settings, setSettings] = useState<StoreSettings>({
+    store_name: '',
+    store_description: '',
+    contact_email: '',
+    contact_phone: '',
+    email_notifications: true,
+    order_alerts: true,
+    low_stock_alerts: true,
+  });
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('store_settings')
+        .select('key, value');
+      
+      if (error) {
+        console.error('Error loading settings:', error);
+        toast.error('Failed to load settings');
+        return;
+      }
+      
+      if (data) {
+        const settingsMap: Record<string, string> = {};
+        data.forEach(row => {
+          settingsMap[row.key] = row.value || '';
+        });
+        
+        setSettings({
+          store_name: settingsMap.store_name || '',
+          store_description: settingsMap.store_description || '',
+          contact_email: settingsMap.contact_email || '',
+          contact_phone: settingsMap.contact_phone || '',
+          email_notifications: settingsMap.email_notifications === 'true',
+          order_alerts: settingsMap.order_alerts === 'true',
+          low_stock_alerts: settingsMap.low_stock_alerts === 'true',
+        });
+      }
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleSave = async () => {
-    setIsLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    toast.success('Settings saved successfully');
-    setIsLoading(false);
+    setIsSaving(true);
+    try {
+      const updates = [
+        { key: 'store_name', value: settings.store_name },
+        { key: 'store_description', value: settings.store_description },
+        { key: 'contact_email', value: settings.contact_email },
+        { key: 'contact_phone', value: settings.contact_phone },
+        { key: 'email_notifications', value: settings.email_notifications.toString() },
+        { key: 'order_alerts', value: settings.order_alerts.toString() },
+        { key: 'low_stock_alerts', value: settings.low_stock_alerts.toString() },
+      ];
+      
+      for (const update of updates) {
+        const { error } = await supabase
+          .from('store_settings')
+          .update({ value: update.value })
+          .eq('key', update.key);
+        
+        if (error) {
+          console.error(`Error updating ${update.key}:`, error);
+          throw error;
+        }
+      }
+      
+      toast.success('Settings saved successfully');
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      toast.error('Failed to save settings');
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  const updateSetting = (key: keyof StoreSettings, value: string | boolean) => {
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
+        <div className="flex items-center justify-between">
+          <div>
+            <Skeleton className="h-8 w-32 mb-2" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <Skeleton className="h-10 w-32" />
+        </div>
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 lg:p-8 space-y-6 max-w-4xl">
@@ -38,9 +137,18 @@ const Settings = () => {
           <h1 className="text-2xl lg:text-3xl font-serif font-bold">Settings</h1>
           <p className="text-muted-foreground">Manage your store settings</p>
         </div>
-        <Button onClick={handleSave} disabled={isLoading}>
-          <Save className="h-4 w-4 mr-2" />
-          {isLoading ? 'Saving...' : 'Save Changes'}
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4 mr-2" />
+              Save Changes
+            </>
+          )}
         </Button>
       </div>
 
@@ -63,8 +171,8 @@ const Settings = () => {
               <Label htmlFor="storeName">Store Name</Label>
               <Input
                 id="storeName"
-                value={storeName}
-                onChange={(e) => setStoreName(e.target.value)}
+                value={settings.store_name}
+                onChange={(e) => updateSetting('store_name', e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -72,8 +180,8 @@ const Settings = () => {
               <Input
                 id="contactEmail"
                 type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
+                value={settings.contact_email}
+                onChange={(e) => updateSetting('contact_email', e.target.value)}
               />
             </div>
           </div>
@@ -82,8 +190,8 @@ const Settings = () => {
             <Label htmlFor="storeDescription">Store Description</Label>
             <Textarea
               id="storeDescription"
-              value={storeDescription}
-              onChange={(e) => setStoreDescription(e.target.value)}
+              value={settings.store_description}
+              onChange={(e) => updateSetting('store_description', e.target.value)}
               rows={3}
             />
           </div>
@@ -92,8 +200,8 @@ const Settings = () => {
             <Label htmlFor="contactPhone">Contact Phone</Label>
             <Input
               id="contactPhone"
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
+              value={settings.contact_phone}
+              onChange={(e) => updateSetting('contact_phone', e.target.value)}
             />
           </div>
         </CardContent>
@@ -119,8 +227,8 @@ const Settings = () => {
               <p className="text-sm text-muted-foreground">Receive updates via email</p>
             </div>
             <Switch 
-              checked={emailNotifications} 
-              onCheckedChange={setEmailNotifications} 
+              checked={settings.email_notifications} 
+              onCheckedChange={(checked) => updateSetting('email_notifications', checked)} 
             />
           </div>
           
@@ -132,8 +240,8 @@ const Settings = () => {
               <p className="text-sm text-muted-foreground">Get notified when new orders come in</p>
             </div>
             <Switch 
-              checked={orderAlerts} 
-              onCheckedChange={setOrderAlerts} 
+              checked={settings.order_alerts} 
+              onCheckedChange={(checked) => updateSetting('order_alerts', checked)} 
             />
           </div>
           
@@ -145,8 +253,8 @@ const Settings = () => {
               <p className="text-sm text-muted-foreground">Get alerts when products are running low</p>
             </div>
             <Switch 
-              checked={lowStockAlerts} 
-              onCheckedChange={setLowStockAlerts} 
+              checked={settings.low_stock_alerts} 
+              onCheckedChange={(checked) => updateSetting('low_stock_alerts', checked)} 
             />
           </div>
         </CardContent>

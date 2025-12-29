@@ -120,28 +120,24 @@ const Dashboard = () => {
       title: 'Total Products',
       value: stats.totalProducts,
       icon: Package,
-      change: '+12%',
       color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30',
     },
     {
       title: 'Total Orders',
       value: stats.totalOrders,
       icon: ShoppingCart,
-      change: '+8%',
       color: 'text-green-600 bg-green-100 dark:bg-green-900/30',
     },
     {
       title: 'Pending Orders',
       value: stats.pendingOrders,
       icon: Clock,
-      change: '-2%',
       color: 'text-orange-600 bg-orange-100 dark:bg-orange-900/30',
     },
     {
       title: 'Total Revenue',
       value: `₹${stats.totalRevenue.toLocaleString()}`,
       icon: DollarSign,
-      change: '+15%',
       color: 'text-purple-600 bg-purple-100 dark:bg-purple-900/30',
     },
   ];
@@ -203,11 +199,6 @@ const Dashboard = () => {
                 <div className={`p-3 rounded-xl ${stat.color}`}>
                   <stat.icon className="h-5 w-5" />
                 </div>
-              </div>
-              <div className="mt-4 flex items-center gap-2 text-sm">
-                <TrendingUp className="h-4 w-4 text-green-600" />
-                <span className="text-green-600 font-medium">{stat.change}</span>
-                <span className="text-muted-foreground">vs last month</span>
               </div>
             </CardContent>
           </Card>

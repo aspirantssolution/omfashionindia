@@ -59,13 +59,37 @@ const Analytics = () => {
         
         setStatusData(Object.entries(statusCounts).map(([name, value]) => ({ name, value })));
         
-        // Generate sample monthly data
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-        setMonthlyData(months.map(month => ({
-          month,
-          revenue: Math.floor(Math.random() * 50000) + 10000,
-          orders: Math.floor(Math.random() * 50) + 10,
-        })));
+        // Group orders by month for real data
+        const monthlyStats: Record<string, { revenue: number; orders: number }> = {};
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        
+        orders.forEach(order => {
+          const date = new Date(order.created_at);
+          const monthKey = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+          if (!monthlyStats[monthKey]) {
+            monthlyStats[monthKey] = { revenue: 0, orders: 0 };
+          }
+          monthlyStats[monthKey].revenue += Number(order.total_amount) || 0;
+          monthlyStats[monthKey].orders += 1;
+        });
+        
+        // Get last 6 months of data
+        const sortedMonths = Object.entries(monthlyStats)
+          .sort((a, b) => {
+            const [aMonth, aYear] = a[0].split(' ');
+            const [bMonth, bYear] = b[0].split(' ');
+            const aDate = new Date(`${aMonth} 1, ${aYear}`);
+            const bDate = new Date(`${bMonth} 1, ${bYear}`);
+            return aDate.getTime() - bDate.getTime();
+          })
+          .slice(-6)
+          .map(([month, data]) => ({
+            month: month.split(' ')[0], // Just show month name
+            revenue: data.revenue,
+            orders: data.orders
+          }));
+        
+        setMonthlyData(sortedMonths.length > 0 ? sortedMonths : []);
         
         setStats({
           totalRevenue,
