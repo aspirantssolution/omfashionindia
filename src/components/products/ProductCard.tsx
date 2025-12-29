@@ -29,30 +29,29 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
   // Check if product has compareAtPrice set
   const hasCompareAtPrice = compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0');
-  const isTaggedSale = node.tags?.includes('sale');
   
-  // Determine if we should show discount format
-  const showDiscountFormat = hasCompareAtPrice || isTaggedSale;
+  // ALWAYS show discount format - use compareAtPrice if available, otherwise synthetic 25% markup
+  const showDiscountFormat = true;
   
-  // Calculate original price (use compareAtPrice or synthetic 25% markup for sale-tagged items)
+  // Calculate original price (use compareAtPrice or synthetic 25% markup)
   const originalPriceAmount = hasCompareAtPrice 
     ? parseFloat(compareAtPrice!.amount)
-    : isTaggedSale && price 
+    : price 
       ? Math.round(parseFloat(price.amount) * 1.25) // Add 25% for synthetic discount
       : null;
 
   // Calculate discount percentage
   const discountPercentage = originalPriceAmount && price
     ? Math.round(((originalPriceAmount - parseFloat(price.amount)) / originalPriceAmount) * 100)
-    : 0;
+    : 20; // Default 20% (which is ~25% markup inverted)
 
   // Calculate savings amount
   const savingsAmount = originalPriceAmount && price
     ? originalPriceAmount - parseFloat(price.amount)
     : 0;
   
-  // Check if product is on sale (for badge display)
-  const isOnSale = showDiscountFormat;
+  // Check if product is on sale (for badge display - only show badge if compareAtPrice exists or tagged)
+  const isOnSale = hasCompareAtPrice || node.tags?.includes('sale');
 
   // Check for special badges
   const isOnlineExclusive = node.tags?.includes('online-exclusive') || node.tags?.includes('exclusive');
