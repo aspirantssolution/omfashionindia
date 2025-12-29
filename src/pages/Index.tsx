@@ -10,9 +10,13 @@ import { FestiveMustHaveSection } from "@/components/home/FestiveMustHaveSection
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { FeaturesSection } from "@/components/home/FeaturesSection";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { CountdownBanner } from "@/components/promo/CountdownBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+
+// Flash sale end date - 7 days from now
+const flashSaleEndDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
 const Index = () => {
   return (
@@ -22,6 +26,15 @@ const Index = () => {
       <main>
         {/* Hero Section - Full width banners */}
         <HeroSection />
+        
+        {/* Flash Sale Countdown Banner */}
+        <CountdownBanner 
+          endDate={flashSaleEndDate}
+          title="Flash Sale Ends Soon!"
+          subtitle="Up to 50% off on festive collection"
+          ctaText="Shop Sale"
+          ctaLink="/sale"
+        />
         
         {/* Exclusive Deals - Tabs with discount percentages */}
         <ExclusiveDealsSection />
