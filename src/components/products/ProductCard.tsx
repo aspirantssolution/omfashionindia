@@ -27,19 +27,32 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const compareAtPrice = node.compareAtPriceRange?.minVariantPrice;
   const variants = node.variants?.edges || [];
 
-  // Check if product is on sale
-  const isOnSale = node.tags?.includes('sale') || 
-    (compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0'));
+  // Check if product has compareAtPrice set
+  const hasCompareAtPrice = compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price?.amount || '0');
+  const isTaggedSale = node.tags?.includes('sale');
   
+  // Determine if we should show discount format
+  const showDiscountFormat = hasCompareAtPrice || isTaggedSale;
+  
+  // Calculate original price (use compareAtPrice or synthetic 25% markup for sale-tagged items)
+  const originalPriceAmount = hasCompareAtPrice 
+    ? parseFloat(compareAtPrice!.amount)
+    : isTaggedSale && price 
+      ? Math.round(parseFloat(price.amount) * 1.25) // Add 25% for synthetic discount
+      : null;
+
   // Calculate discount percentage
-  const discountPercentage = isOnSale && compareAtPrice && price
-    ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
-    : node.tags?.includes('sale') ? 20 : 0;
+  const discountPercentage = originalPriceAmount && price
+    ? Math.round(((originalPriceAmount - parseFloat(price.amount)) / originalPriceAmount) * 100)
+    : 0;
 
   // Calculate savings amount
-  const savingsAmount = isOnSale && compareAtPrice && price
-    ? parseFloat(compareAtPrice.amount) - parseFloat(price.amount)
+  const savingsAmount = originalPriceAmount && price
+    ? originalPriceAmount - parseFloat(price.amount)
     : 0;
+  
+  // Check if product is on sale (for badge display)
+  const isOnSale = showDiscountFormat;
 
   // Check for special badges
   const isOnlineExclusive = node.tags?.includes('online-exclusive') || node.tags?.includes('exclusive');
@@ -188,9 +201,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           {hasMultipleVariants && (
             <div 
               className={cn(
-                "absolute bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm p-3 transition-all duration-300",
-                isHovered ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
+                "absolute bottom-0 left-0 right-0 z-20 bg-background/95 backdrop-blur-sm p-3",
+                "transition-transform duration-300 ease-out will-change-transform",
+                isHovered ? "translate-y-0" : "translate-y-full"
               )}
+              style={{ pointerEvents: isHovered ? 'auto' : 'none' }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Size Options */}
@@ -232,14 +247,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             {node.title}
           </h3>
           
-          {/* Price Display - Exact format: ~~Rs. Original~~ Rs. Sale - XX% (Save - Rs. Amount) */}
+          {/* Price Display - Exact format: ~~₹Original~~ ₹Sale - XX% (Save - ₹Amount) */}
           {price && (
             <div className="space-y-0.5">
               <div className="flex items-baseline gap-2 flex-wrap">
-                {isOnSale && compareAtPrice && parseFloat(compareAtPrice.amount) > parseFloat(price.amount) ? (
+                {showDiscountFormat && originalPriceAmount ? (
                   <>
                     <span className="text-sm text-muted-foreground line-through">
-                      {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                      {formatPrice(originalPriceAmount.toString(), price.currencyCode)}
                     </span>
                     <span className="font-semibold text-base text-foreground">
                       {formatPrice(price.amount, price.currencyCode)}
