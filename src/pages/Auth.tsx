@@ -253,15 +253,17 @@ const Auth = () => {
       </div>
 
       {/* Right side - Hero image */}
-      <div className="hidden lg:block lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary/10 via-brand-saffron/10 to-brand-purple/10">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-transparent to-brand-saffron/30" />
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ 
-            backgroundImage: `url(${heroLehenga})`,
-          }}
+      <div className="hidden lg:block lg:w-1/2 relative overflow-hidden">
+        {/* Background Image */}
+        <img 
+          src={heroLehenga}
+          alt="Ethnic wear collection"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
+        {/* Gradient Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-brand-saffron/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        {/* Text Content */}
         <div className="absolute inset-0 flex items-end justify-center p-12 pb-16">
           <div className="text-center text-white">
             <h2 className="text-4xl font-serif font-bold mb-4 drop-shadow-lg">Discover Elegance</h2>

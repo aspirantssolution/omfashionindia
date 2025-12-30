@@ -27,6 +27,7 @@ import Terms from "./pages/Terms";
 import NotFound from "./pages/NotFound";
 import Auth from "./pages/Auth";
 import SubcategoryPage from "./pages/SubcategoryPage";
+import Wishlist from "./pages/Wishlist";
 
 // Admin pages
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -64,6 +65,7 @@ const App = () => (
             <Route path="/footwear" element={<Footwear />} />
             <Route path="/elleven" element={<Elleven />} />
             <Route path="/orders" element={<Orders />} />
+            <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/lookbook" element={<Lookbook />} />
             <Route path="/about" element={<About />} />
