@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { storefrontApiRequest, ShopifyProduct, formatPrice } from "@/lib/shopify";
+import { supabase } from "@/integrations/supabase/client";
 
 // Import fallback images
 import pinkAnarkali from "@/assets/products/pink-anarkali.jpg";
@@ -209,22 +210,108 @@ export function useMegaNavData() {
   useEffect(() => {
     async function fetchData() {
       try {
-        // Fetch all collections from Shopify
+        // First, try to fetch categories from database
+        const { data: dbCategories } = await supabase
+          .from("navigation_categories")
+          .select("*")
+          .eq("is_visible", true)
+          .order("position", { ascending: true });
+
+        // Use database categories if available
+        if (dbCategories && dbCategories.length > 0) {
+          // Separate categories by type based on slug/name patterns
+          const weddingDbCats = dbCategories
+            .filter(cat => {
+              const slug = cat.slug.toLowerCase();
+              return slug.includes('wedding') || slug.includes('bridal') || 
+                     slug.includes('reception') || slug.includes('sangeet') || 
+                     slug.includes('guest');
+            })
+            .slice(0, 4)
+            .map(cat => ({
+              title: cat.name,
+              href: cat.shopify_tag ? `/wedding?category=${cat.shopify_tag}` : `/${cat.slug}`,
+              handle: cat.slug,
+              image: cat.header_image || undefined,
+            }));
+
+          const festiveDbCats = dbCategories
+            .filter(cat => {
+              const slug = cat.slug.toLowerCase();
+              return slug.includes('festive') || slug.includes('diwali') || 
+                     slug.includes('eid') || slug.includes('holi') || 
+                     slug.includes('navratri');
+            })
+            .slice(0, 4)
+            .map(cat => ({
+              title: cat.name,
+              href: cat.shopify_tag ? `/festive?category=${cat.shopify_tag}` : `/${cat.slug}`,
+              handle: cat.slug,
+              image: cat.header_image || undefined,
+            }));
+
+          // Main collection categories (not wedding or festive specific)
+          const mainDbCats = dbCategories
+            .filter(cat => {
+              const slug = cat.slug.toLowerCase();
+              return !slug.includes('wedding') && !slug.includes('bridal') && 
+                     !slug.includes('reception') && !slug.includes('sangeet') && 
+                     !slug.includes('guest') && !slug.includes('festive') && 
+                     !slug.includes('diwali') && !slug.includes('eid') && 
+                     !slug.includes('holi') && !slug.includes('navratri');
+            })
+            .slice(0, 4)
+            .map(cat => ({
+              title: cat.name,
+              href: cat.shopify_tag ? `/collections?category=${cat.shopify_tag}` : `/${cat.slug}`,
+              description: `Explore our ${cat.name} collection`,
+              image: cat.header_image || blueKurtaSet,
+            }));
+
+          if (weddingDbCats.length > 0) {
+            setWeddingCategories(weddingDbCats);
+            // Set wedding featured image from first wedding category with image
+            const weddingWithImage = weddingDbCats.find(c => c.image);
+            if (weddingWithImage) {
+              setWeddingFeaturedImage({
+                url: weddingWithImage.image!,
+                title: "Wedding Collection",
+                description: "Explore the complete collection",
+              });
+            }
+          }
+
+          if (festiveDbCats.length > 0) {
+            setFestiveCategories(festiveDbCats);
+            // Set festive featured image from first festive category with image
+            const festiveWithImage = festiveDbCats.find(c => c.image);
+            if (festiveWithImage) {
+              setFestiveFeaturedImage({
+                url: festiveWithImage.image!,
+                title: "Festive Collection",
+                description: "Celebrate in style",
+              });
+            }
+          }
+
+          if (mainDbCats.length > 0) {
+            setCollections(mainDbCats);
+          }
+        }
+
+        // Fetch Shopify data as fallback or to supplement
         const collectionsData = await storefrontApiRequest(COLLECTIONS_QUERY, { first: 30 });
-        
-        // Also fetch some products to use as fallback images
         const productsData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { first: 20 });
         const availableProducts = productsData?.data?.products?.edges || [];
         
-        if (collectionsData?.data?.collections?.edges) {
+        // Only use Shopify collections if no database categories were found for main collections
+        if ((!dbCategories || dbCategories.length === 0) && collectionsData?.data?.collections?.edges) {
           const allCollections = collectionsData.data.collections.edges;
           
-          // Filter for main collections (exclude hero, wedding, festive specific ones)
           const mainCollections = allCollections
             .filter((edge: any) => {
               const title = edge.node.title.toLowerCase();
               const handle = edge.node.handle.toLowerCase();
-              // Exclude hero, wedding-specific, and festive-specific collections
               return !title.includes('hero') && 
                      !handle.includes('bridal') && 
                      !handle.includes('reception') && 
@@ -249,14 +336,13 @@ export function useMegaNavData() {
           if (mainCollections.length > 0) {
             setCollections(mainCollections);
           } else if (availableProducts.length > 0) {
-            // Fallback: Build collections from products based on product types
             const productCollections = buildCollectionsFromProducts(availableProducts);
             if (productCollections.length > 0) {
               setCollections(productCollections);
             }
           }
 
-          // Filter for wedding categories
+          // Wedding categories from Shopify
           const weddingCats = allCollections
             .filter((edge: any) => {
               const handle = edge.node.handle.toLowerCase();
@@ -278,7 +364,6 @@ export function useMegaNavData() {
             setWeddingCategories(weddingCats);
           }
 
-          // Get wedding featured image from a wedding collection with image
           const weddingCollection = allCollections.find((edge: any) => {
             const handle = edge.node.handle.toLowerCase();
             return (handle.includes('wedding') || handle.includes('bridal')) && edge.node.image?.url;
@@ -292,7 +377,7 @@ export function useMegaNavData() {
             });
           }
 
-          // Filter for festive categories
+          // Festive categories from Shopify
           const festiveCats = allCollections
             .filter((edge: any) => {
               const handle = edge.node.handle.toLowerCase();
@@ -314,7 +399,6 @@ export function useMegaNavData() {
             setFestiveCategories(festiveCats);
           }
 
-          // Get festive featured image from a festive collection with image
           const festiveCollection = allCollections.find((edge: any) => {
             const handle = edge.node.handle.toLowerCase();
             return (handle.includes('festive') || handle.includes('diwali') || handle.includes('navratri')) && edge.node.image?.url;
@@ -329,13 +413,12 @@ export function useMegaNavData() {
           }
         }
 
-        // Fetch featured products (tagged with 'featured') or fallback to any products
+        // Fetch featured products (always from Shopify)
         let featuredData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { 
           first: 4, 
           query: "tag:featured" 
         });
 
-        // If no featured products found, fetch any products as fallback
         if (!featuredData?.data?.products?.edges?.length || 
             featuredData.data.products.edges.filter((edge: any) => edge.node.images?.edges?.[0]?.node?.url).length === 0) {
           featuredData = await storefrontApiRequest(FEATURED_PRODUCTS_QUERY, { 
