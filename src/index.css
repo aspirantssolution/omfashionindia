@@ -135,7 +135,7 @@
 
 @layer components {
   .container-wide {
-    @apply w-full max-w-[1600px] mx-auto px-4 md:px-6 lg:px-8;
+    @apply w-full max-w-[1600px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8;
   }
 
   .btn-gold {
@@ -263,8 +263,27 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  
   .touch-manipulation {
     touch-action: manipulation;
+  }
+  
+  /* Hide scrollbar but keep scroll functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Better tap targets for mobile */
+  .tap-target {
+    @apply min-h-[44px] min-w-[44px];
   }
 
   .animate-fade-up {
