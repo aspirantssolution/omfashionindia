@@ -34,14 +34,14 @@ export const UnmissablePicksSection = () => {
   };
 
   return (
-    <section className="py-12 md:py-16 bg-background">
+    <section className="py-10 md:py-12 lg:py-16 bg-background">
       <div className="container-wide">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6 md:mb-8">
           <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-2">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground mb-1 md:mb-2">
               Unmissable Picks
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-sm md:text-base text-muted-foreground">
               Trending styles you can't miss
             </p>
           </div>
@@ -64,12 +64,11 @@ export const UnmissablePicksSection = () => {
         {/* Horizontal Scroll - Using Unified ProductCard */}
         <div
           ref={scrollRef}
-          className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
         >
           {loading
             ? Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex-shrink-0 w-[220px] md:w-[280px] space-y-3">
+                <div key={i} className="flex-shrink-0 w-[180px] sm:w-[220px] md:w-[280px] space-y-3">
                   <Skeleton className="aspect-[3/4] rounded-lg" />
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-1/2" />
@@ -79,7 +78,7 @@ export const UnmissablePicksSection = () => {
             : products.map((product) => (
                 <div
                   key={product.node.id}
-                  className="flex-shrink-0 w-[220px] md:w-[280px] snap-start"
+                  className="flex-shrink-0 w-[180px] sm:w-[220px] md:w-[280px] snap-start"
                 >
                   <ProductCard product={product} />
                 </div>

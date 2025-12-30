@@ -257,32 +257,32 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </div>
 
         {/* Product Info - Flex grow to push button to bottom */}
-        <div className="p-4 flex flex-col flex-grow">
-          <h3 className="font-display text-base font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300 leading-tight min-h-[2.75rem]">
+        <div className="p-3 sm:p-4 flex flex-col flex-grow">
+          <h3 className="font-display text-sm sm:text-base font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300 leading-tight min-h-[2.5rem] sm:min-h-[2.75rem]">
             {node.title}
           </h3>
           
           {/* Price Display */}
           {price && (
             <div className="mt-2 space-y-1">
-              <div className="flex items-baseline gap-2 flex-wrap">
+              <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
                 {showDiscountFormat && originalPriceAmount ? (
                   <>
-                    <span className="text-sm text-muted-foreground line-through decoration-muted-foreground/50">
+                    <span className="text-xs sm:text-sm text-muted-foreground line-through decoration-muted-foreground/50">
                       {formatPrice(originalPriceAmount.toString(), price.currencyCode)}
                     </span>
-                    <span className="font-bold text-lg text-foreground">
+                    <span className="font-bold text-base sm:text-lg text-foreground">
                       {formatPrice(price.amount, price.currencyCode)}
                     </span>
                   </>
                 ) : (
-                  <span className="font-bold text-lg text-foreground">
+                  <span className="font-bold text-base sm:text-lg text-foreground">
                     {formatPrice(price.amount, price.currencyCode)}
                   </span>
                 )}
               </div>
               {showDiscountFormat && originalPriceAmount && (
-                <p className="text-xs text-primary font-semibold">
+                <p className="text-[10px] sm:text-xs text-primary font-semibold">
                   {discountPercentage}% OFF · Save {formatPrice(savingsAmount.toString(), price.currencyCode)}
                 </p>
               )}
@@ -290,17 +290,17 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           )}
 
           {/* Spacer to push button to bottom */}
-          <div className="flex-grow min-h-2" />
+          <div className="flex-grow min-h-1 sm:min-h-2" />
 
           {/* Add to Cart Button - Always at bottom */}
-          <div onClick={(e) => e.stopPropagation()} className="mt-3">
+          <div onClick={(e) => e.stopPropagation()} className="mt-2 sm:mt-3">
             <button
               onClick={handleAddToCart}
-              className="w-full h-11 text-xs font-bold uppercase tracking-wider 
+              className="w-full h-10 sm:h-11 text-[10px] sm:text-xs font-bold uppercase tracking-wider 
                        bg-gradient-to-r from-primary via-primary to-brand-maroon
                        text-primary-foreground rounded-md shadow-md
                        hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]
-                       transition-all duration-300"
+                       transition-all duration-300 touch-manipulation"
             >
               Add to Cart
             </button>

@@ -96,21 +96,21 @@ export const WatchToBuySection = () => {
   }
 
   return (
-    <section className="py-12 md:py-16 bg-secondary/20">
+    <section className="py-10 md:py-12 lg:py-16 bg-secondary/20">
       <div className="container-wide">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
+        <div className="text-center mb-8 md:mb-10">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground mb-2 md:mb-3">
             Watch to Buy
           </h2>
-          <p className="text-muted-foreground">
+          <p className="text-sm md:text-base text-muted-foreground">
             See our products in action
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:gap-8 items-start">
           {/* Featured Product / Video Area */}
           {selectedProduct && (
-            <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-secondary group">
+            <div className="relative aspect-[4/5] sm:aspect-[4/4] lg:aspect-[4/5] rounded-lg md:rounded-xl overflow-hidden bg-secondary group order-1 lg:order-1">
               {videoUrl ? (
                 <>
                   <video
@@ -166,28 +166,28 @@ export const WatchToBuySection = () => {
               )}
               
               {/* Product Info Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
-                <h3 className="text-white font-semibold text-lg mb-2 line-clamp-2">
+              <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-black/80 to-transparent">
+                <h3 className="text-white font-semibold text-base md:text-lg mb-1 md:mb-2 line-clamp-2">
                   {selectedProduct.node.title}
                 </h3>
-                <p className="text-white/90 font-bold text-xl mb-3">
+                <p className="text-white/90 font-bold text-lg md:text-xl mb-2 md:mb-3">
                   {formatPrice(
                     selectedProduct.node.priceRange?.minVariantPrice?.amount || "0",
                     selectedProduct.node.priceRange?.minVariantPrice?.currencyCode || "INR"
                   )}
                 </p>
-                <div className="flex gap-3">
+                <div className="flex gap-2 md:gap-3">
                   <Link to={`/product/${selectedProduct.node.handle}`}>
-                    <Button size="sm" variant="secondary">
+                    <Button size="sm" variant="secondary" className="text-xs md:text-sm h-8 md:h-9">
                       View Details
                     </Button>
                   </Link>
                   <Button 
                     size="sm" 
-                    className="btn-gold"
+                    className="btn-gold text-xs md:text-sm h-8 md:h-9"
                     onClick={() => handleAddToCart(selectedProduct)}
                   >
-                    <ShoppingBag className="h-4 w-4 mr-2" />
+                    <ShoppingBag className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
                     Add to Cart
                   </Button>
                 </div>
@@ -196,7 +196,7 @@ export const WatchToBuySection = () => {
           )}
 
           {/* Product Thumbnails Grid */}
-          <div className="grid grid-cols-3 gap-3 md:gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 order-2 lg:order-2">
             {products.map((product) => {
               const imageUrl = product.node.images?.edges?.[0]?.node?.url;
               const isSelected = selectedProduct?.node.id === product.node.id;
@@ -208,8 +208,8 @@ export const WatchToBuySection = () => {
                     setSelectedProduct(product);
                     setIsPlaying(false);
                   }}
-                  className={`relative aspect-[3/4] rounded-lg overflow-hidden transition-all ${
-                    isSelected ? "ring-2 ring-primary ring-offset-2" : "hover:opacity-80"
+                  className={`relative aspect-[3/4] rounded-md md:rounded-lg overflow-hidden transition-all touch-manipulation ${
+                    isSelected ? "ring-2 ring-primary ring-offset-1 md:ring-offset-2" : "hover:opacity-80"
                   }`}
                 >
                   {imageUrl ? (
