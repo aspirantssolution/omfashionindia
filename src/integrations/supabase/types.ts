@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      navigation_categories: {
+        Row: {
+          created_at: string | null
+          header_image: string | null
+          icon: string | null
+          id: string
+          is_visible: boolean | null
+          name: string
+          parent_id: string | null
+          position: number | null
+          shopify_tag: string | null
+          slug: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          header_image?: string | null
+          icon?: string | null
+          id?: string
+          is_visible?: boolean | null
+          name: string
+          parent_id?: string | null
+          position?: number | null
+          shopify_tag?: string | null
+          slug: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          header_image?: string | null
+          icon?: string | null
+          id?: string
+          is_visible?: boolean | null
+          name?: string
+          parent_id?: string | null
+          position?: number | null
+          shopify_tag?: string | null
+          slug?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "navigation_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "navigation_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
@@ -68,6 +118,45 @@ export type Database = {
         }
         Relationships: []
       }
+      product_videos: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          position: number | null
+          shopify_product_id: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string | null
+          video_url: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          position?: number | null
+          shopify_product_id?: string | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          position?: number | null
+          shopify_product_id?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string | null
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -98,6 +187,60 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      promotional_banners: {
+        Row: {
+          bg_gradient: string | null
+          created_at: string | null
+          cta_text: string | null
+          end_date: string | null
+          id: string
+          image_url: string
+          is_active: boolean | null
+          is_full_bg: boolean | null
+          link: string | null
+          position: number | null
+          start_date: string | null
+          subtitle: string | null
+          text_position: string | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          bg_gradient?: string | null
+          created_at?: string | null
+          cta_text?: string | null
+          end_date?: string | null
+          id?: string
+          image_url: string
+          is_active?: boolean | null
+          is_full_bg?: boolean | null
+          link?: string | null
+          position?: number | null
+          start_date?: string | null
+          subtitle?: string | null
+          text_position?: string | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          bg_gradient?: string | null
+          created_at?: string | null
+          cta_text?: string | null
+          end_date?: string | null
+          id?: string
+          image_url?: string
+          is_active?: boolean | null
+          is_full_bg?: boolean | null
+          link?: string | null
+          position?: number | null
+          start_date?: string | null
+          subtitle?: string | null
+          text_position?: string | null
+          title?: string
+          updated_at?: string | null
         }
         Relationships: []
       }

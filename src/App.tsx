@@ -40,6 +40,9 @@ import Customers from "./pages/admin/Customers";
 import Analytics from "./pages/admin/Analytics";
 import Settings from "./pages/admin/Settings";
 import ExportData from "./pages/admin/ExportData";
+import Banners from "./pages/admin/Banners";
+import Videos from "./pages/admin/Videos";
+import Categories from "./pages/admin/Categories";
 
 const queryClient = new QueryClient();
 
@@ -90,6 +93,9 @@ const App = () => (
               <Route path="inventory" element={<Inventory />} />
               <Route path="orders" element={<AdminOrders />} />
               <Route path="customers" element={<Customers />} />
+              <Route path="banners" element={<Banners />} />
+              <Route path="videos" element={<Videos />} />
+              <Route path="categories" element={<Categories />} />
               <Route path="analytics" element={<Analytics />} />
               <Route path="export" element={<ExportData />} />
               <Route path="settings" element={<Settings />} />
