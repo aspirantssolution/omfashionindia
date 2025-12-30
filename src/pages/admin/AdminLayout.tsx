@@ -65,6 +65,15 @@ const AdminLayout = () => {
             <p className="text-xs text-muted-foreground">Manage your store</p>
           </div>
         </Link>
+        
+        {/* View Site Link */}
+        <Link 
+          to="/" 
+          className="mt-4 flex items-center justify-center gap-2 w-full px-4 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm font-medium hover:bg-secondary/80 transition-colors"
+        >
+          <ExternalLink className="h-4 w-4" />
+          View Live Site
+        </Link>
       </div>
 
       {/* Navigation */}
