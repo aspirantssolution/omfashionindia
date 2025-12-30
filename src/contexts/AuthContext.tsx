@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { useWishlistStore } from '@/stores/wishlistStore';
 
 interface AuthContextType {
   user: User | null;
@@ -41,19 +42,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    const wishlistStore = useWishlistStore.getState();
+    
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Defer admin check to avoid deadlock
+        // Defer admin check and wishlist sync to avoid deadlock
         if (session?.user) {
           setTimeout(() => {
             checkAdminRole(session.user.id).then(setIsAdmin);
+            wishlistStore.setUserId(session.user.id);
           }, 0);
         } else {
           setIsAdmin(false);
+          wishlistStore.setUserId(null);
         }
         setIsLoading(false);
       }
@@ -66,6 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       if (session?.user) {
         checkAdminRole(session.user.id).then(setIsAdmin);
+        wishlistStore.setUserId(session.user.id);
       }
       setIsLoading(false);
     });

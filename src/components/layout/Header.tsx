@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt } from "lucide-react";
+import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -26,6 +26,7 @@ import {
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
+import { useWishlistStore } from "@/stores/wishlistStore";
 import omLogo from "@/assets/logo/om-logo.png";
 
 // Category data with proper subcategory routes
@@ -286,6 +287,28 @@ const UserMenu = () => {
   );
 };
 
+// Wishlist Button Component
+const WishlistButton = () => {
+  const wishlistCount = useWishlistStore((state) => state.getTotalItems());
+  const navigate = useNavigate();
+
+  return (
+    <Button 
+      variant="ghost" 
+      size="icon" 
+      className="h-9 w-9 relative"
+      onClick={() => navigate('/wishlist')}
+    >
+      <Heart className="h-5 w-5" />
+      {wishlistCount > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+          {wishlistCount > 9 ? '9+' : wishlistCount}
+        </span>
+      )}
+    </Button>
+  );
+};
+
 export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { loading, getProductImage } = useMegaMenuProducts();
@@ -469,6 +492,7 @@ export const Header = () => {
           {/* Actions - RIGHT side */}
           <div className="flex items-center gap-1 ml-auto">
             <SearchDialog />
+            <WishlistButton />
             <UserMenu />
             <CartDrawer />
           </div>

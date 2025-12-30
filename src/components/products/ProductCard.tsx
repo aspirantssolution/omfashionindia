@@ -4,6 +4,7 @@ import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ShopifyProduct, formatPrice, CartItem } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
+import { useWishlistStore } from "@/stores/wishlistStore";
 import { toast } from "sonner";
 import { ProductQuickView } from "./ProductQuickView";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,12 @@ interface ProductCardProps {
 export const ProductCard = ({ product }: ProductCardProps) => {
   const { node } = product;
   const addItem = useCartStore((state) => state.addItem);
+  const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [isHovered, setIsHovered] = useState(false);
+  
+  const isWishlisted = isInWishlist(node.id);
 
   const primaryImage = node.images?.edges?.[0]?.node;
   const secondaryImage = node.images?.edges?.[1]?.node;
@@ -182,21 +186,29 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             />
           )}
 
-          {/* Wishlist - appears on hover with animation */}
+          {/* Wishlist Button */}
           <button
             className={cn(
               "absolute top-3 w-9 h-9 rounded-full bg-background/90 backdrop-blur-sm shadow-lg",
-              "flex items-center justify-center text-foreground/60 hover:text-primary hover:scale-110",
-              "opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+              "flex items-center justify-center hover:scale-110 transition-all duration-300",
+              isWishlisted 
+                ? "text-primary opacity-100" 
+                : "text-foreground/60 hover:text-primary opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0"
             )}
             style={{ right: isOnSale && discountPercentage > 0 ? '60px' : '12px' }}
-            onClick={(e) => {
+            onClick={async (e) => {
               e.preventDefault();
               e.stopPropagation();
-              toast.info("Wishlist coming soon!");
+              if (isWishlisted) {
+                await removeFromWishlist(node.id);
+                toast.success("Removed from wishlist");
+              } else {
+                await addToWishlist(node.id);
+                toast.success("Added to wishlist");
+              }
             }}
           >
-            <Heart className="h-4 w-4" />
+            <Heart className={cn("h-4 w-4", isWishlisted && "fill-current")} />
           </button>
 
           {/* Size Selector Overlay - Shows on Hover (Like Aurelia) */}
