@@ -67,7 +67,7 @@ export const WatchToBuySection = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const addItem = useCartStore((state) => state.addItem);
 
-  // Fetch linked products for videos
+  // Fetch linked products for videos OR fallback to Shopify products
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -97,13 +97,15 @@ export const WatchToBuySection = () => {
           if (videosWithProductData.length > 0) {
             setSelectedItem(videosWithProductData[0]);
           }
-        } else {
-          // Fallback to Shopify products if no videos in database
-          const fetchedProducts = await fetchProducts(6);
-          setFallbackProducts(fetchedProducts);
-          if (fetchedProducts.length > 0) {
-            setSelectedItem(fetchedProducts[0]);
-          }
+        }
+        
+        // Always fetch some products as fallback or for display
+        const fetchedProducts = await fetchProducts(6);
+        setFallbackProducts(fetchedProducts);
+        
+        // If no videos, use products
+        if (activeVideos.length === 0 && fetchedProducts.length > 0) {
+          setSelectedItem(fetchedProducts[0]);
         }
       } catch (error) {
         console.error("Error loading watch to buy data:", error);
@@ -170,11 +172,12 @@ export const WatchToBuySection = () => {
     return null;
   };
 
-  const getThumbnail = (item: VideoWithProduct | ShopifyProduct): string => {
+  const getThumbnail = (item: VideoWithProduct | ShopifyProduct): string | null => {
     if (isVideoItem(item)) {
-      return item.thumbnail_url || item.product?.node.images?.edges?.[0]?.node?.url || "";
+      // First try thumbnail, then product image
+      return item.thumbnail_url || item.product?.node.images?.edges?.[0]?.node?.url || null;
     }
-    return item.node.images?.edges?.[0]?.node?.url || "";
+    return item.node.images?.edges?.[0]?.node?.url || null;
   };
 
   const getTitle = (item: VideoWithProduct | ShopifyProduct): string => {
@@ -185,8 +188,12 @@ export const WatchToBuySection = () => {
   };
 
   const videoUrl = getVideoUrl();
+  // If we have videos, show them. Otherwise show products. But if videos have no images, use products.
   const usingVideos = videosWithProducts.length > 0;
-  const items = usingVideos ? videosWithProducts : fallbackProducts;
+  // For the thumbnails grid, use products if videos have no thumbnails
+  const items = usingVideos 
+    ? (videosWithProducts.some(v => getThumbnail(v)) ? videosWithProducts : fallbackProducts)
+    : fallbackProducts;
   const product = getProductFromItem(selectedItem);
 
   if (loading || videosLoading) {
@@ -359,19 +366,19 @@ export const WatchToBuySection = () => {
                     />
                   ) : (
                     <div className="w-full h-full bg-secondary flex items-center justify-center">
-                      <span className="text-xs text-muted-foreground">No image</span>
+                      <Play className="h-6 w-6 text-muted-foreground" />
                     </div>
                   )}
                   
                   {/* Video indicator badge */}
                   {hasVideo && (
-                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
-                      <Play className="h-3 w-3 text-primary ml-0.5" />
+                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary/90 flex items-center justify-center">
+                      <Play className="h-3 w-3 text-primary-foreground ml-0.5" />
                     </div>
                   )}
                   
                   {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
                     <Play className="h-6 w-6 text-white" />
                   </div>
                 </button>
