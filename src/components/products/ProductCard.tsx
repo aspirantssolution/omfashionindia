@@ -137,7 +137,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30 flex-shrink-0">
           {/* New Arrival Badge */}
           {isNewArrival && (
-            <Badge className="absolute top-3 left-3 z-10 bg-foreground text-background font-medium text-[10px] px-2 py-0.5 rounded-none">
+            <Badge className="absolute top-3 left-3 z-10 bg-primary text-primary-foreground font-medium text-[10px] px-2 py-0.5 rounded-none">
               NEW
             </Badge>
           )}
