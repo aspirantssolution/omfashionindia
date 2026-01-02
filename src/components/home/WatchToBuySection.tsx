@@ -212,13 +212,13 @@ export const WatchToBuySection = () => {
   }
 
   return (
-    <section className="py-10 md:py-12 lg:py-16 bg-secondary/20">
+    <section className="py-10 md:py-14 bg-secondary/20">
       <div className="container-wide">
-        <div className="text-center mb-8 md:mb-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground mb-2 md:mb-3">
+        <div className="text-center mb-8">
+          <h2 className="font-display text-2xl md:text-3xl font-normal text-foreground mb-1">
             Watch to Buy
           </h2>
-          <p className="text-sm md:text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             See our products in action
           </p>
         </div>

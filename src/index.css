@@ -4,118 +4,118 @@
 
 @layer base {
   :root {
-    /* Om Fashion Three-Color Theme - Red, Saffron, Purple */
+    /* Om Fashion - Clean Red Primary Theme (Aurelia-inspired) */
     --background: 0 0% 100%;
-    --foreground: 270 20% 15%;
+    --foreground: 0 0% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 270 20% 15%;
+    --card-foreground: 0 0% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 270 20% 15%;
+    --popover-foreground: 0 0% 10%;
 
-    /* Primary: Rich Maroon/Red */
-    --primary: 350 70% 42%;
+    /* Primary: Rich Maroon/Red - THE ONLY accent color */
+    --primary: 350 70% 40%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary: Warm Cream */
-    --secondary: 35 40% 96%;
-    --secondary-foreground: 270 20% 15%;
+    /* Secondary: Warm Cream/Off-white */
+    --secondary: 40 30% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 35 25% 93%;
-    --muted-foreground: 270 10% 45%;
+    --muted: 40 20% 94%;
+    --muted-foreground: 0 0% 45%;
 
-    /* Accent: Deep Purple */
-    --accent: 280 45% 35%;
+    /* Accent: Same as Primary (RED only theme) */
+    --accent: 350 70% 40%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 35 20% 88%;
-    --input: 35 20% 88%;
-    --ring: 350 70% 42%;
+    --border: 40 15% 90%;
+    --input: 40 15% 90%;
+    --ring: 350 70% 40%;
 
-    --radius: 0.375rem;
+    --radius: 0.25rem;
 
-    /* Brand colors - Three Color Theme */
-    --brand-red: 350 70% 42%;
-    --brand-saffron: 35 90% 52%;
-    --brand-saffron-light: 40 85% 65%;
-    --brand-purple: 280 45% 35%;
-    --brand-purple-light: 280 40% 50%;
-    --brand-gold: 40 75% 50%;
-    --brand-cream: 40 40% 97%;
-    --brand-deep: 270 20% 12%;
+    /* Brand colors - Simplified to RED only */
+    --brand-red: 350 70% 40%;
+    --brand-saffron: 350 70% 40%;
+    --brand-saffron-light: 350 65% 50%;
+    --brand-purple: 350 70% 35%;
+    --brand-purple-light: 350 65% 45%;
+    --brand-gold: 350 70% 40%;
+    --brand-cream: 40 30% 97%;
+    --brand-deep: 0 0% 10%;
     --brand-maroon: 350 70% 35%;
 
-    /* Announcement bar - Saffron */
-    --announcement-bg: 35 90% 52%;
-    --announcement-text: 270 20% 12%;
+    /* Announcement bar - Red theme */
+    --announcement-bg: 350 70% 40%;
+    --announcement-text: 0 0% 100%;
 
-    /* Gradients - Vibrant three-color theme */
-    --gradient-primary: linear-gradient(135deg, hsl(350 70% 42%), hsl(350 75% 50%));
-    --gradient-saffron: linear-gradient(135deg, hsl(35 90% 52%), hsl(40 85% 60%));
-    --gradient-purple: linear-gradient(135deg, hsl(280 45% 35%), hsl(280 50% 45%));
-    --gradient-warm: linear-gradient(180deg, hsl(0 0% 100%), hsl(35 40% 97%));
+    /* Gradients - Subtle red-only */
+    --gradient-primary: linear-gradient(135deg, hsl(350 70% 40%), hsl(350 65% 50%));
+    --gradient-saffron: linear-gradient(135deg, hsl(350 70% 40%), hsl(350 65% 50%));
+    --gradient-purple: linear-gradient(135deg, hsl(350 70% 35%), hsl(350 65% 45%));
+    --gradient-warm: linear-gradient(180deg, hsl(0 0% 100%), hsl(40 30% 98%));
     --gradient-hero-overlay: linear-gradient(90deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 100%);
-    --gradient-festive: linear-gradient(135deg, hsl(350 70% 42%) 0%, hsl(280 45% 35%) 100%);
+    --gradient-festive: linear-gradient(135deg, hsl(350 70% 40%) 0%, hsl(350 70% 35%) 100%);
 
-    /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(270 20% 15% / 0.08);
-    --shadow-card: 0 2px 12px -2px hsl(270 20% 15% / 0.06);
-    --shadow-elevated: 0 12px 40px -8px hsl(270 20% 15% / 0.15);
-    --shadow-saffron: 0 4px 20px -4px hsl(35 90% 52% / 0.3);
-    --shadow-purple: 0 4px 20px -4px hsl(280 45% 35% / 0.3);
+    /* Shadows - Neutral */
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 0% / 0.06);
+    --shadow-card: 0 2px 8px -2px hsl(0 0% 0% / 0.05);
+    --shadow-elevated: 0 8px 24px -6px hsl(0 0% 0% / 0.1);
+    --shadow-saffron: 0 4px 20px -4px hsl(350 70% 40% / 0.2);
+    --shadow-purple: 0 4px 20px -4px hsl(350 70% 35% / 0.2);
 
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 270 20% 20%;
-    --sidebar-primary: 350 70% 42%;
+    --sidebar-foreground: 0 0% 15%;
+    --sidebar-primary: 350 70% 40%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 35 40% 96%;
-    --sidebar-accent-foreground: 270 20% 20%;
-    --sidebar-border: 35 20% 88%;
-    --sidebar-ring: 350 70% 42%;
+    --sidebar-accent: 40 30% 96%;
+    --sidebar-accent-foreground: 0 0% 15%;
+    --sidebar-border: 40 15% 90%;
+    --sidebar-ring: 350 70% 40%;
   }
 
   .dark {
-    --background: 30 15% 10%;
-    --foreground: 40 30% 95%;
+    --background: 0 0% 8%;
+    --foreground: 40 20% 95%;
 
-    --card: 30 15% 12%;
-    --card-foreground: 40 30% 95%;
+    --card: 0 0% 10%;
+    --card-foreground: 40 20% 95%;
 
-    --popover: 30 15% 12%;
-    --popover-foreground: 40 30% 95%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 40 20% 95%;
 
-    --primary: 40 60% 55%;
-    --primary-foreground: 30 15% 10%;
+    --primary: 350 65% 55%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 30 15% 18%;
-    --secondary-foreground: 40 30% 95%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 40 20% 95%;
 
-    --muted: 30 15% 18%;
-    --muted-foreground: 35 20% 60%;
+    --muted: 0 0% 18%;
+    --muted-foreground: 40 15% 60%;
 
-    --accent: 90 25% 45%;
-    --accent-foreground: 40 40% 98%;
+    --accent: 350 65% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 40 30% 95%;
+    --destructive-foreground: 40 20% 95%;
 
-    --border: 30 15% 20%;
-    --input: 30 15% 20%;
-    --ring: 40 60% 55%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 350 65% 55%;
 
-    --sidebar-background: 30 15% 12%;
-    --sidebar-foreground: 40 30% 90%;
-    --sidebar-primary: 40 60% 55%;
-    --sidebar-primary-foreground: 30 15% 10%;
-    --sidebar-accent: 30 15% 18%;
-    --sidebar-accent-foreground: 40 30% 90%;
-    --sidebar-border: 30 15% 20%;
-    --sidebar-ring: 40 60% 55%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 40 20% 90%;
+    --sidebar-primary: 350 65% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 40 20% 90%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 350 65% 55%;
   }
 }
 
@@ -129,7 +129,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-medium;
+    @apply font-display font-normal tracking-tight;
   }
 }
 
@@ -140,13 +140,12 @@
 
   .btn-gold {
     @apply bg-primary text-primary-foreground font-medium px-6 py-3 
-           hover:bg-primary/90 transition-all duration-300 
-           shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-elevated)];
+           hover:bg-primary/90 transition-colors duration-200;
   }
 
   .btn-outline-gold {
-    @apply border-2 border-primary text-primary bg-transparent font-medium px-6 py-3
-           hover:bg-primary hover:text-primary-foreground transition-all duration-300;
+    @apply border border-primary text-primary bg-transparent font-medium px-6 py-3
+           hover:bg-primary hover:text-primary-foreground transition-colors duration-200;
   }
 
   .text-gradient-gold {
@@ -155,8 +154,8 @@
   }
 
   .card-product {
-    @apply bg-card overflow-hidden transition-all duration-300 
-           hover:shadow-[var(--shadow-elevated)];
+    @apply bg-card overflow-hidden transition-opacity duration-300 
+           hover:opacity-95;
   }
 
   .announcement-bar {
@@ -172,7 +171,7 @@
   }
 
   .section-title {
-    @apply font-display text-3xl md:text-4xl lg:text-5xl font-light tracking-tight;
+    @apply font-display text-2xl md:text-3xl lg:text-4xl font-normal tracking-tight;
   }
 
   /* Premium text shadows for hero */
@@ -193,15 +192,13 @@
     @apply bg-foreground/10 backdrop-blur-xl border border-foreground/10;
   }
 
-  /* Premium card hover */
+  /* Clean card style */
   .card-premium {
-    @apply bg-card overflow-hidden transition-all duration-500 rounded-lg;
-    box-shadow: var(--shadow-card);
+    @apply bg-card overflow-hidden transition-opacity duration-300;
   }
 
   .card-premium:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-elevated);
+    opacity: 0.95;
   }
 
   /* Shimmer effect */
