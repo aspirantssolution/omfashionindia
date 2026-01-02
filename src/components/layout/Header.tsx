@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt, Heart } from "lucide-react";
+import { User, Menu, Package, LogOut, Shield, ChevronRight, ChevronDown, Shirt, Heart } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -23,11 +23,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import omLogo from "@/assets/logo/om-logo.png";
+import { cn } from "@/lib/utils";
 
 // Category data with proper subcategory routes
 const topwearItems = [
@@ -72,17 +78,18 @@ const footwearItems = [
   { name: "Juttis", href: "/footwear/juttis", query: "jutti" },
 ];
 
-const mobileNavLinks = [
-  { name: "Fresh Arrivals", href: "/" },
-  { name: "Collections", href: "/collections" },
-  { name: "Wedding", href: "/wedding" },
-  { name: "Topwear", href: "/topwear" },
-  { name: "Bottomwear", href: "/bottomwear" },
-  { name: "Drapewear", href: "/drapewear" },
-  { name: "Footwear", href: "/footwear" },
-  { name: "Elleven", href: "/elleven" },
-  { name: "Sale", href: "/sale" },
-  { name: "Manage Order", href: "/orders" },
+// Mobile nav with categories and subcategories
+const mobileNavCategories = [
+  { name: "Fresh Arrivals", href: "/", subcategories: [] },
+  { name: "Collections", href: "/collections", subcategories: [] },
+  { name: "Wedding", href: "/wedding", subcategories: [] },
+  { name: "Topwear", href: "/topwear", subcategories: topwearItems },
+  { name: "Bottomwear", href: "/bottomwear", subcategories: bottomwearItems },
+  { name: "Drapewear", href: "/drapewear", subcategories: drapewearItems },
+  { name: "Footwear", href: "/footwear", subcategories: footwearItems },
+  { name: "Elleven", href: "/elleven", subcategories: [] },
+  { name: "Sale", href: "/sale", subcategories: [] },
+  { name: "Manage Order", href: "/orders", subcategories: [] },
 ];
 
 // Hook to fetch mega menu products
@@ -104,18 +111,16 @@ const useMegaMenuProducts = () => {
     loadProducts();
   }, []);
 
-  const getProductImage = (searchTerms: string, categoryType?: string): string | null => {
+  const getProductImage = (searchTerms: string): string | null => {
     if (products.length === 0) return null;
     
     const terms = searchTerms.toLowerCase().split(' ');
     
-    // First try exact match in title
     let matchedProduct = products.find(p => {
       const title = p.node.title.toLowerCase();
       return terms.some(term => title.includes(term));
     });
     
-    // If no match, try description and tags
     if (!matchedProduct) {
       matchedProduct = products.find(p => {
         const description = p.node.description?.toLowerCase() || "";
@@ -127,15 +132,13 @@ const useMegaMenuProducts = () => {
       });
     }
     
-    // DO NOT fall back to random products - only show matching images
-    // This prevents showing kurtas in footwear menu
     return matchedProduct?.node.images?.edges?.[0]?.node?.url || null;
   };
 
   return { products, loading, getProductImage };
 };
 
-// Enhanced Mega Menu Component - Aurelia Style
+// Mega Menu Component
 const MegaMenuDropdown = ({ 
   label, 
   items, 
@@ -149,7 +152,6 @@ const MegaMenuDropdown = ({
   getProductImage: (query: string) => string | null;
   loading: boolean;
 }) => {
-  // Dynamic grid columns based on item count for consistent sizing
   const getGridCols = (count: number) => {
     if (count <= 3) return "grid-cols-3";
     if (count <= 4) return "grid-cols-4";
@@ -164,9 +166,8 @@ const MegaMenuDropdown = ({
       <NavigationMenuContent>
         <div className="w-full bg-background border-t border-border">
           <div className="container-wide py-8 mx-auto">
-            {/* Header */}
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-serif font-semibold text-foreground">{label}</h3>
+              <h3 className="text-xl font-display font-normal text-foreground">{label}</h3>
               <Link 
                 to={href} 
                 className="group inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
@@ -176,7 +177,6 @@ const MegaMenuDropdown = ({
               </Link>
             </div>
             
-            {/* Category Cards Grid - Dynamic columns based on item count */}
             <div className={`grid ${getGridCols(items.length)} gap-6 max-w-5xl mx-auto`}>
               {items.map((item) => {
                 const imageUrl = getProductImage(item.query);
@@ -186,8 +186,7 @@ const MegaMenuDropdown = ({
                     to={item.href}
                     className="group relative"
                   >
-                    {/* Tall Card with Image */}
-                    <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary/30 min-h-[280px]">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-secondary/30 min-h-[280px]">
                       {loading ? (
                         <Skeleton className="w-full h-full" />
                       ) : imageUrl ? (
@@ -197,15 +196,14 @@ const MegaMenuDropdown = ({
                           className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-primary/5 via-secondary/30 to-accent/10">
-                          <Shirt className="w-12 h-12 text-primary/20 mb-2" />
+                        <div className="w-full h-full flex flex-col items-center justify-center bg-secondary/50">
+                          <Shirt className="w-12 h-12 text-muted-foreground/30 mb-2" />
                           <span className="text-xs text-muted-foreground/50">Coming Soon</span>
                         </div>
                       )}
                       
-                      {/* Category Label Overlay */}
                       <div className="absolute bottom-3 right-3">
-                        <span className="inline-block px-3 py-1.5 text-xs font-semibold uppercase tracking-wide bg-white/95 text-foreground rounded shadow-sm backdrop-blur-sm">
+                        <span className="inline-block px-3 py-1.5 text-xs font-medium uppercase tracking-wide bg-background text-foreground">
                           {item.name}
                         </span>
                       </div>
@@ -218,6 +216,64 @@ const MegaMenuDropdown = ({
         </div>
       </NavigationMenuContent>
     </NavigationMenuItem>
+  );
+};
+
+// Mobile Nav Item with Collapsible Subcategories
+const MobileNavItem = ({ 
+  category, 
+  onClose 
+}: { 
+  category: typeof mobileNavCategories[0]; 
+  onClose: () => void;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const hasSubcategories = category.subcategories.length > 0;
+
+  if (!hasSubcategories) {
+    return (
+      <Link
+        to={category.href}
+        className="text-sm font-medium text-foreground hover:text-primary hover:bg-secondary/50 transition-colors py-3 px-3 rounded-md block"
+        onClick={onClose}
+      >
+        {category.name}
+      </Link>
+    );
+  }
+
+  return (
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="flex items-center">
+        <Link
+          to={category.href}
+          className="flex-1 text-sm font-medium text-foreground hover:text-primary py-3 px-3"
+          onClick={onClose}
+        >
+          {category.name}
+        </Link>
+        <CollapsibleTrigger asChild>
+          <button className="p-3 hover:bg-secondary/50 rounded-md transition-colors">
+            <ChevronDown className={cn(
+              "h-4 w-4 text-muted-foreground transition-transform duration-200",
+              isOpen && "rotate-180"
+            )} />
+          </button>
+        </CollapsibleTrigger>
+      </div>
+      <CollapsibleContent className="pl-4 border-l border-border ml-3">
+        {category.subcategories.map((sub) => (
+          <Link
+            key={sub.href}
+            to={sub.href}
+            className="text-sm text-muted-foreground hover:text-primary py-2 px-3 block transition-colors"
+            onClick={onClose}
+          >
+            {sub.name}
+          </Link>
+        ))}
+      </CollapsibleContent>
+    </Collapsible>
   );
 };
 
@@ -252,7 +308,7 @@ const UserMenu = () => {
           <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-56 bg-background">
         <div className="px-3 py-2">
           <p className="text-sm font-medium truncate">{user.email}</p>
           <p className="text-xs text-muted-foreground">
@@ -316,17 +372,17 @@ export const Header = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm">
+    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
       <div className="container-wide">
-        <div className="flex items-center h-16 lg:h-20">
+        <div className="flex items-center justify-between h-16 lg:h-18 gap-4">
           {/* Mobile Menu Button */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild className="lg:hidden">
+            <SheetTrigger asChild className="lg:hidden flex-shrink-0">
               <Button variant="ghost" size="icon" className="h-9 w-9">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] p-0">
+            <SheetContent side="left" className="w-[300px] p-0 bg-background">
               <div className="p-4 border-b border-border">
                 <Link to="/" onClick={() => setMobileMenuOpen(false)}>
                   <img 
@@ -338,7 +394,7 @@ export const Header = () => {
               </div>
               
               {/* Mobile Auth Section */}
-              <div className="p-4 border-b border-border bg-accent/30">
+              <div className="p-4 border-b border-border bg-secondary/30">
                 {user ? (
                   <div className="space-y-3">
                     <div>
@@ -388,23 +444,21 @@ export const Header = () => {
                 )}
               </div>
               
-              <nav className="flex flex-col p-4">
-                {mobileNavLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    to={link.href}
-                    className="text-sm font-medium text-foreground hover:text-primary hover:bg-secondary/50 transition-colors py-3 px-3 rounded-md"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {link.name}
-                  </Link>
+              {/* Mobile Navigation with Collapsible Subcategories */}
+              <nav className="flex flex-col p-4 max-h-[calc(100vh-180px)] overflow-y-auto">
+                {mobileNavCategories.map((category) => (
+                  <MobileNavItem 
+                    key={category.href} 
+                    category={category} 
+                    onClose={() => setMobileMenuOpen(false)} 
+                  />
                 ))}
               </nav>
             </SheetContent>
           </Sheet>
 
-          {/* Logo - LEFT side */}
-          <Link to="/" className="flex items-center mr-8">
+          {/* Logo */}
+          <Link to="/" className="flex-shrink-0">
             <img 
               src={omLogo} 
               alt="Om Fashion" 
@@ -413,8 +467,8 @@ export const Header = () => {
           </Link>
 
           {/* Desktop Navigation - CENTER */}
-          <NavigationMenu className="hidden lg:flex flex-1 justify-center">
-            <NavigationMenuList className="gap-0.5">
+          <NavigationMenu className="hidden lg:flex flex-1 justify-center max-w-4xl">
+            <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
                 <Link
                   to="/"
@@ -486,11 +540,20 @@ export const Header = () => {
                   Elleven
                 </Link>
               </NavigationMenuItem>
+              
+              <NavigationMenuItem>
+                <Link
+                  to="/sale"
+                  className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                >
+                  Sale
+                </Link>
+              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
 
-          {/* Actions - RIGHT side */}
-          <div className="flex items-center gap-1 ml-auto">
+          {/* Right Actions */}
+          <div className="flex items-center gap-1 flex-shrink-0">
             <SearchDialog />
             <WishlistButton />
             <UserMenu />
