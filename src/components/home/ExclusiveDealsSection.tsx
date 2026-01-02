@@ -34,14 +34,14 @@ export const ExclusiveDealsSection = () => {
   }, [activeTab]);
 
   return (
-    <section className="py-8 sm:py-10 md:py-14 bg-background">
+    <section className="py-10 md:py-14 bg-background">
       <div className="container-wide">
         {/* Header */}
         <div className="text-center mb-6 md:mb-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground mb-2 md:mb-3">
+          <h2 className="font-display text-2xl md:text-3xl font-normal text-foreground mb-2">
             Exclusive Deals
           </h2>
-          <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6">
+          <p className="text-sm text-muted-foreground mb-5">
             Limited time offers on premium ethnic wear
           </p>
           

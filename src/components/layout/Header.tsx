@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt, Heart } from "lucide-react";
+import { User, Menu, Package, LogOut, Shield, ChevronRight, Shirt, Heart, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchDialog } from "@/components/search/SearchDialog";
@@ -23,10 +23,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { fetchProducts, ShopifyProduct } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWishlistStore } from "@/stores/wishlistStore";
+import { cn } from "@/lib/utils";
 import omLogo from "@/assets/logo/om-logo.png";
 
 // Category data with proper subcategory routes
@@ -72,17 +78,19 @@ const footwearItems = [
   { name: "Juttis", href: "/footwear/juttis", query: "jutti" },
 ];
 
-const mobileNavLinks = [
-  { name: "Fresh Arrivals", href: "/" },
-  { name: "Collections", href: "/collections" },
-  { name: "Wedding", href: "/wedding" },
-  { name: "Topwear", href: "/topwear" },
-  { name: "Bottomwear", href: "/bottomwear" },
-  { name: "Drapewear", href: "/drapewear" },
-  { name: "Footwear", href: "/footwear" },
-  { name: "Elleven", href: "/elleven" },
-  { name: "Sale", href: "/sale" },
-  { name: "Manage Order", href: "/orders" },
+// Mobile navigation with collapsible categories
+const mobileNavCategories = [
+  { name: "Fresh Arrivals", href: "/", items: [] },
+  { name: "Collections", href: "/collections", items: [] },
+  { name: "Wedding", href: "/wedding", items: [] },
+  { name: "Topwear", href: "/topwear", items: topwearItems },
+  { name: "Bottomwear", href: "/bottomwear", items: bottomwearItems },
+  { name: "Drapewear", href: "/drapewear", items: drapewearItems },
+  { name: "Ethnic Wear", href: "/collections", items: ethnicWearItems },
+  { name: "Footwear", href: "/footwear", items: footwearItems },
+  { name: "Elleven", href: "/elleven", items: [] },
+  { name: "Sale", href: "/sale", items: [] },
+  { name: "Manage Order", href: "/orders", items: [] },
 ];
 
 // Hook to fetch mega menu products
@@ -388,16 +396,47 @@ export const Header = () => {
                 )}
               </div>
               
-              <nav className="flex flex-col p-4">
-                {mobileNavLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    to={link.href}
-                    className="text-sm font-medium text-foreground hover:text-primary hover:bg-secondary/50 transition-colors py-3 px-3 rounded-md"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {link.name}
-                  </Link>
+              <nav className="flex flex-col p-4 space-y-1">
+                {mobileNavCategories.map((category) => (
+                  category.items.length > 0 ? (
+                    <Collapsible key={category.name} className="w-full">
+                      <div className="flex items-center">
+                        <Link
+                          to={category.href}
+                          className="flex-1 text-sm font-medium text-foreground hover:text-primary transition-colors py-3 px-3 rounded-md"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          {category.name}
+                        </Link>
+                        <CollapsibleTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-9 w-9">
+                            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                          </Button>
+                        </CollapsibleTrigger>
+                      </div>
+                      <CollapsibleContent className="pl-6 space-y-1">
+                        {category.items.map((item) => (
+                          <Link
+                            key={item.name}
+                            to={item.href}
+                            className="block text-sm text-muted-foreground hover:text-primary transition-colors py-2 px-3 rounded-md"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {item.name}
+                          </Link>
+                        ))}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  ) : (
+                    <Link
+                      key={category.name}
+                      to={category.href}
+                      className="text-sm font-medium text-foreground hover:text-primary hover:bg-secondary/50 transition-colors py-3 px-3 rounded-md"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {category.name}
+                    </Link>
+                  )
                 ))}
               </nav>
             </SheetContent>

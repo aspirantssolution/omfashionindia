@@ -37,14 +37,14 @@ export const FestiveMustHaveSection = () => {
       <div className="container-wide">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-3xl md:text-4xl font-semibold text-foreground mb-2">
+            <h2 className="font-display text-2xl md:text-3xl font-normal text-foreground mb-1">
               Festive Must Have
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Celebrate in style with our festive collection
             </p>
           </div>
-          <Link to="/festive" className="hidden md:flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium">
+          <Link to="/festive" className="hidden md:flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 transition-colors font-medium">
             <span>View All</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
