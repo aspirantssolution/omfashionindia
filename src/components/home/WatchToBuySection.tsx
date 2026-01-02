@@ -1,9 +1,8 @@
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Play, ShoppingBag, Pause, Volume2, VolumeX } from "lucide-react";
+import { Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { fetchProducts, ShopifyProduct, formatPrice, storefrontApiRequest } from "@/lib/shopify";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/stores/cartStore";
 import { useProductVideos, ProductVideo } from "@/hooks/useProductVideos";
 import { toast } from "sonner";
@@ -21,6 +20,12 @@ const PRODUCT_BY_ID_QUERY = `
         description
         handle
         priceRange {
+          minVariantPrice {
+            amount
+            currencyCode
+          }
+        }
+        compareAtPriceRange {
           minVariantPrice {
             amount
             currencyCode
@@ -58,23 +63,19 @@ const PRODUCT_BY_ID_QUERY = `
 
 export const WatchToBuySection = () => {
   const { videos, isLoading: videosLoading } = useProductVideos();
-  const [videosWithProducts, setVideosWithProducts] = useState<VideoWithProduct[]>([]);
-  const [fallbackProducts, setFallbackProducts] = useState<ShopifyProduct[]>([]);
+  const [items, setItems] = useState<(VideoWithProduct | ShopifyProduct)[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedItem, setSelectedItem] = useState<VideoWithProduct | ShopifyProduct | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
   const addItem = useCartStore((state) => state.addItem);
 
-  // Fetch linked products for videos
   useEffect(() => {
     const loadData = async () => {
       try {
         const activeVideos = videos.filter(v => v.is_active);
         
         if (activeVideos.length > 0) {
-          // Fetch products for videos that have shopify_product_id
           const videosWithProductData = await Promise.all(
             activeVideos.map(async (video) => {
               if (video.shopify_product_id) {
@@ -92,18 +93,10 @@ export const WatchToBuySection = () => {
               return video;
             })
           );
-          
-          setVideosWithProducts(videosWithProductData);
-          if (videosWithProductData.length > 0) {
-            setSelectedItem(videosWithProductData[0]);
-          }
+          setItems(videosWithProductData);
         } else {
-          // Fallback to Shopify products if no videos in database
-          const fetchedProducts = await fetchProducts(6);
-          setFallbackProducts(fetchedProducts);
-          if (fetchedProducts.length > 0) {
-            setSelectedItem(fetchedProducts[0]);
-          }
+          const fetchedProducts = await fetchProducts(8);
+          setItems(fetchedProducts);
         }
       } catch (error) {
         console.error("Error loading watch to buy data:", error);
@@ -121,13 +114,24 @@ export const WatchToBuySection = () => {
     return item && 'video_url' in item;
   };
 
-  const getProductFromItem = (item: VideoWithProduct | ShopifyProduct | null): ShopifyProduct | null => {
-    if (!item) return null;
+  const getProduct = (item: VideoWithProduct | ShopifyProduct): ShopifyProduct | null => {
     if (isVideoItem(item)) return item.product || null;
     return item;
   };
 
-  const handleAddToCart = (product: ShopifyProduct) => {
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 300;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const handleAddToCart = (product: ShopifyProduct, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     const variant = product.node.variants?.edges?.[0]?.node;
     if (!variant) return;
     
@@ -135,72 +139,39 @@ export const WatchToBuySection = () => {
       product,
       variantId: variant.id,
       variantTitle: variant.title || "Default",
-      price: {
-        amount: variant.price.amount,
-        currencyCode: variant.price.currencyCode,
-      },
+      price: variant.price,
       quantity: 1,
       selectedOptions: variant.selectedOptions || [],
     });
     toast.success("Added to cart!", { position: "top-center" });
   };
 
-  const togglePlay = () => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.pause();
-      } else {
-        videoRef.current.play();
+  const toggleVideo = (id: string) => {
+    const video = videoRefs.current[id];
+    if (!video) return;
+
+    if (playingVideo === id) {
+      video.pause();
+      setPlayingVideo(null);
+    } else {
+      // Pause any currently playing video
+      if (playingVideo && videoRefs.current[playingVideo]) {
+        videoRefs.current[playingVideo]?.pause();
       }
-      setIsPlaying(!isPlaying);
+      video.play();
+      setPlayingVideo(id);
     }
   };
-
-  const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !isMuted;
-      setIsMuted(!isMuted);
-    }
-  };
-
-  const getVideoUrl = (): string | null => {
-    if (selectedItem && isVideoItem(selectedItem)) {
-      return selectedItem.video_url || null;
-    }
-    return null;
-  };
-
-  const getThumbnail = (item: VideoWithProduct | ShopifyProduct): string => {
-    if (isVideoItem(item)) {
-      return item.thumbnail_url || item.product?.node.images?.edges?.[0]?.node?.url || "";
-    }
-    return item.node.images?.edges?.[0]?.node?.url || "";
-  };
-
-  const getTitle = (item: VideoWithProduct | ShopifyProduct): string => {
-    if (isVideoItem(item)) {
-      return item.product?.node.title || item.title;
-    }
-    return item.node.title;
-  };
-
-  const videoUrl = getVideoUrl();
-  const usingVideos = videosWithProducts.length > 0;
-  const items = usingVideos ? videosWithProducts : fallbackProducts;
-  const product = getProductFromItem(selectedItem);
 
   if (loading || videosLoading) {
     return (
       <section className="py-12 md:py-16 bg-secondary/20">
         <div className="container-wide">
-          <Skeleton className="h-10 w-48 mb-8" />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Skeleton className="aspect-[4/5] rounded-xl" />
-            <div className="grid grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="aspect-[3/4] rounded-lg" />
-              ))}
-            </div>
+          <Skeleton className="h-10 w-48 mx-auto mb-8" />
+          <div className="flex gap-4 overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="flex-shrink-0 w-[200px] aspect-[3/4] rounded-none" />
+            ))}
           </div>
         </div>
       </section>
@@ -212,169 +183,133 @@ export const WatchToBuySection = () => {
   }
 
   return (
-    <section className="py-10 md:py-12 lg:py-16 bg-secondary/20">
+    <section className="py-12 md:py-16 bg-secondary/30">
       <div className="container-wide">
-        <div className="text-center mb-8 md:mb-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground mb-2 md:mb-3">
-            Watch to Buy
+        {/* Header - Aurelia Style */}
+        <div className="text-center mb-8">
+          <h2 className="font-display text-3xl md:text-4xl font-normal text-foreground tracking-tight">
+            Watch & Buy
           </h2>
-          <p className="text-sm md:text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-2">
             See our products in action
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:gap-8 items-start">
-          {/* Featured Product / Video Area */}
-          {selectedItem && (
-            <div className="relative aspect-[4/5] sm:aspect-[4/4] lg:aspect-[4/5] rounded-lg md:rounded-xl overflow-hidden bg-secondary group order-1 lg:order-1">
-              {videoUrl ? (
-                <>
-                  <video
-                    ref={videoRef}
-                    src={videoUrl}
-                    loop
-                    muted={isMuted}
-                    playsInline
-                    poster={getThumbnail(selectedItem)}
-                    className="w-full h-full object-cover"
-                    onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
-                  />
-                  
-                  {/* Video Controls */}
-                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={toggleMute}
-                      className="w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors"
-                    >
-                      {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-                    </button>
-                  </div>
-                  
-                  {/* Play/Pause Overlay */}
-                  <button
-                    onClick={togglePlay}
-                    className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
-                      {isPlaying ? (
-                        <Pause className="h-8 w-8 text-primary" />
-                      ) : (
-                        <Play className="h-8 w-8 text-primary ml-1" />
-                      )}
-                    </div>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <img
-                    src={getThumbnail(selectedItem)}
-                    alt={getTitle(selectedItem)}
-                    className="w-full h-full object-cover object-top"
-                  />
-                  
-                  {/* Play Button Overlay (decorative for items without video) */}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center">
-                      <Play className="h-8 w-8 text-primary ml-1" />
-                    </div>
-                  </div>
-                </>
-              )}
-              
-              {/* Product Info Overlay */}
-              {product && (
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-black/80 to-transparent">
-                  <h3 className="text-white font-semibold text-base md:text-lg mb-1 md:mb-2 line-clamp-2">
-                    {product.node.title}
-                  </h3>
-                  <p className="text-white/90 font-bold text-lg md:text-xl mb-2 md:mb-3">
-                    {formatPrice(
-                      product.node.priceRange?.minVariantPrice?.amount || "0",
-                      product.node.priceRange?.minVariantPrice?.currencyCode || "INR"
-                    )}
-                  </p>
-                  <div className="flex gap-2 md:gap-3">
-                    <Link to={`/product/${product.node.handle}`}>
-                      <Button size="sm" variant="secondary" className="text-xs md:text-sm h-8 md:h-9">
-                        View Details
-                      </Button>
-                    </Link>
-                    <Button 
-                      size="sm" 
-                      className="btn-gold text-xs md:text-sm h-8 md:h-9"
-                      onClick={() => handleAddToCart(product)}
-                    >
-                      <ShoppingBag className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
-                      Add to Cart
-                    </Button>
-                  </div>
-                </div>
-              )}
-              
-              {/* Video-only info overlay (no linked product) */}
-              {!product && isVideoItem(selectedItem) && (
-                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-6 bg-gradient-to-t from-black/80 to-transparent">
-                  <h3 className="text-white font-semibold text-base md:text-lg mb-1 line-clamp-2">
-                    {selectedItem.title}
-                  </h3>
-                  {selectedItem.description && (
-                    <p className="text-white/80 text-sm line-clamp-2">
-                      {selectedItem.description}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+        {/* Horizontal Scrollable Cards */}
+        <div className="relative group">
+          {/* Navigation Arrows */}
+          <button
+            onClick={() => scroll('left')}
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-background/90 border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:bg-background"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => scroll('right')}
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-background/90 border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:bg-background"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
 
-          {/* Product/Video Thumbnails Grid */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 order-2 lg:order-2">
+          <div 
+            ref={scrollRef}
+            className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 -mx-4 px-4"
+          >
             {items.map((item) => {
-              const thumbnail = getThumbnail(item);
-              const title = getTitle(item);
-              const isSelected = isVideoItem(selectedItem) && isVideoItem(item) 
-                ? selectedItem.id === item.id 
-                : !isVideoItem(selectedItem) && !isVideoItem(item)
-                  ? (selectedItem as ShopifyProduct)?.node.id === (item as ShopifyProduct).node.id
-                  : false;
-              const hasVideo = isVideoItem(item) && item.video_url;
-              
+              const isVideo = isVideoItem(item);
+              const product = getProduct(item);
+              const id = isVideo ? item.id : item.node.id;
+              const title = isVideo ? (item.product?.node.title || item.title) : item.node.title;
+              const thumbnail = isVideo 
+                ? (item.thumbnail_url || item.product?.node.images?.edges?.[0]?.node?.url)
+                : item.node.images?.edges?.[0]?.node?.url;
+              const videoUrl = isVideo ? item.video_url : null;
+              const price = product?.node.priceRange?.minVariantPrice;
+              const compareAtPrice = product?.node.compareAtPriceRange?.minVariantPrice;
+              const hasDiscount = compareAtPrice && price && parseFloat(compareAtPrice.amount) > parseFloat(price.amount);
+              const discountPercent = hasDiscount 
+                ? Math.round(((parseFloat(compareAtPrice.amount) - parseFloat(price.amount)) / parseFloat(compareAtPrice.amount)) * 100)
+                : null;
+
               return (
-                <button
-                  key={isVideoItem(item) ? item.id : item.node.id}
-                  onClick={() => {
-                    setSelectedItem(item);
-                    setIsPlaying(false);
-                  }}
-                  className={`relative aspect-[3/4] rounded-md md:rounded-lg overflow-hidden transition-all touch-manipulation ${
-                    isSelected ? "ring-2 ring-primary ring-offset-1 md:ring-offset-2" : "hover:opacity-80"
-                  }`}
+                <div
+                  key={id}
+                  className="flex-shrink-0 w-[200px] md:w-[240px] group/card"
                 >
-                  {thumbnail ? (
-                    <img
-                      src={thumbnail}
-                      alt={title}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-secondary flex items-center justify-center">
-                      <span className="text-xs text-muted-foreground">No image</span>
-                    </div>
-                  )}
-                  
-                  {/* Video indicator badge */}
-                  {hasVideo && (
-                    <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center">
-                      <Play className="h-3 w-3 text-primary ml-0.5" />
-                    </div>
-                  )}
-                  
-                  {/* Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Play className="h-6 w-6 text-white" />
+                  {/* Tall Card */}
+                  <div 
+                    className="relative aspect-[3/4] overflow-hidden bg-secondary/30 cursor-pointer"
+                    onClick={() => videoUrl && toggleVideo(id)}
+                  >
+                    {/* Video or Image */}
+                    {videoUrl ? (
+                      <>
+                        <video
+                          ref={(el) => { videoRefs.current[id] = el; }}
+                          src={videoUrl}
+                          poster={thumbnail || undefined}
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover object-top"
+                          onEnded={() => setPlayingVideo(null)}
+                        />
+                        {/* Play Icon Overlay */}
+                        {playingVideo !== id && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                            <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
+                              <Play className="h-5 w-5 text-primary ml-0.5" />
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <img
+                        src={thumbnail || ''}
+                        alt={title}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover/card:scale-105"
+                      />
+                    )}
+
+                    {/* Discount Badge */}
+                    {discountPercent && (
+                      <span className="absolute top-3 right-3 text-[10px] font-bold bg-primary text-primary-foreground px-2 py-1">
+                        -{discountPercent}%
+                      </span>
+                    )}
                   </div>
-                </button>
+
+                  {/* Product Info */}
+                  {product && (
+                    <div className="mt-3 space-y-2">
+                      <Link to={`/product/${product.node.handle}`}>
+                        <h3 className="text-sm font-medium text-foreground line-clamp-2 leading-tight hover:text-primary transition-colors">
+                          {title}
+                        </h3>
+                      </Link>
+                      
+                      {price && (
+                        <div className="flex items-baseline gap-2">
+                          {hasDiscount && (
+                            <span className="text-xs text-muted-foreground line-through">
+                              {formatPrice(compareAtPrice.amount, compareAtPrice.currencyCode)}
+                            </span>
+                          )}
+                          <span className="text-sm font-semibold text-foreground">
+                            {formatPrice(price.amount, price.currencyCode)}
+                          </span>
+                        </div>
+                      )}
+
+                      <button
+                        onClick={(e) => handleAddToCart(product, e)}
+                        className="text-xs font-semibold uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
