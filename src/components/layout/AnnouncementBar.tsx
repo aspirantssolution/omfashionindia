@@ -7,7 +7,7 @@ export const AnnouncementBar = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="bg-[#1a1a2e] text-white py-2.5 text-center relative">
+    <div className="bg-[#fce4e4] text-foreground py-2.5 text-center relative">
       <div className="container-wide flex items-center justify-center pr-8 md:pr-0">
         <span className="text-xs md:text-sm font-normal tracking-wide">
           Free Shipping | Easy Returns | COD available on all orders
